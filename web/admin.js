@@ -292,6 +292,11 @@ const Admin = (() => {
           if (!confirm(t("Really delete user {name}?", { name: u.username }))) return;
           if (await act("user_delete", { username: u.username }, t("User deleted."))) dlg.close();
         } }, t("Delete")),
+        h("button", { type: "button", class: "link", onclick: async () => {
+          const name = prompt(t("New name of user {name}", { name: u.username }), u.username);
+          if (name === null || !name.trim() || name.trim() === u.username) return;
+          if (await act("user_rename", { username: u.username, new_name: name }, t("User renamed."))) dlg.close();
+        } }, t("Rename")),
         h("span", { class: "grow" }),
         h("button", { type: "button", class: "link", onclick: () => dlg.close() }, t("Cancel")),
         h("button", { type: "submit", class: "primary" }, t("Save"))));

@@ -4,6 +4,7 @@
   list                                   users and their rights
   useradd NAME [--admin] [--note TEXT]   new user (asks for the password)
   passwd NAME                            change password
+  rename NAME NEW                        rename (password, rights and devices stay)
   userdel NAME                           delete (with rights and sessions)
   disable NAME | enable NAME             block / unblock
   admin NAME on|off                      administrators see everything
@@ -64,6 +65,7 @@ def main(argv=None):
     a.add_argument("--note", default=""); a.add_argument("--stdin", action="store_true")
     a = sub.add_parser("passwd"); a.add_argument("name"); a.add_argument("--stdin", action="store_true")
     a = sub.add_parser("userdel"); a.add_argument("name")
+    a = sub.add_parser("rename"); a.add_argument("name"); a.add_argument("new")
     a = sub.add_parser("disable"); a.add_argument("name")
     a = sub.add_parser("enable"); a.add_argument("name")
     a = sub.add_parser("admin"); a.add_argument("name"); a.add_argument("state", choices=["on", "off"])
@@ -106,6 +108,14 @@ def main(argv=None):
         db.execute("UPDATE users SET pw_hash=? WHERE username=?", (store.hash_pw(_password(args)), args.name))
         db.execute("DELETE FROM sessions WHERE username=?", (args.name,))
         print("Password changed, old sessions removed.")
+    elif args.cmd == "rename":
+        _need_user(args.name)
+        from . import admin
+        try:
+            admin.user_rename(None, {"username": args.name, "new_name": args.new})
+        except admin.AdminError as e:
+            sys.exit(str(e))
+        print(f"Renamed {args.name} to {args.new.strip()}.")
     elif args.cmd == "userdel":
         _need_user(args.name)
         for t in ("users", "access", "sessions"):

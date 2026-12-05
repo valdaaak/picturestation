@@ -133,6 +133,34 @@ def user_update(me, b):
     return {"ok": True}
 
 
+def user_rename(_me, b):
+    """Rename a user and keep the password, rights, groups, sessions and paired devices."""
+    name, new = b.get("username") or "", (b.get("new_name") or "").strip()
+    u = store.get_user(name)
+    if not u:
+        raise AdminError("User does not exist.")
+    old = u["username"]
+    if not store.valid_name(new):
+        raise AdminError("Invalid name.")
+    if new == old:
+        return {"ok": True}
+    other = store.get_user(new)
+    if other and other["username"] != old:      # a change of letter case finds the user itself
+        raise AdminError("Such a user already exists.")
+    db = store.db()
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        for table, col in (("users", "username"), ("access", "username"), ("sessions", "username"),
+                           ("devices", "username"), ("group_members", "username"), ("best_proposals", "username"),
+                           ("comments", "username"), ("shares", "created_by"), ("smart_albums", "created_by")):
+            db.execute(f"UPDATE {table} SET {col}=? WHERE {col}=? COLLATE NOCASE", (new, old))
+        db.execute("COMMIT")
+    except Exception:
+        db.execute("ROLLBACK")
+        raise
+    return {"ok": True}
+
+
 def user_delete(me, b):
     name = b.get("username") or ""
     u = store.get_user(name)
@@ -782,7 +810,7 @@ OPS = {
     "share_create": share_create, "share_list": share_list, "share_delete": share_delete,
     "device_pair": device_pair, "device_list": device_list, "device_delete": device_delete, "device_rename": device_rename,
     "album_get": album_get, "album_set": album_set,
-    "state": state, "user_create": user_create, "user_update": user_update, "user_delete": user_delete,
+    "state": state, "user_create": user_create, "user_update": user_update, "user_rename": user_rename, "user_delete": user_delete,
     "group_create": group_create, "group_update": group_update, "group_delete": group_delete,
     "grant": grant, "revoke": revoke, "albums": albums, "settings": settings,
 }

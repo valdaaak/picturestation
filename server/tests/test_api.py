@@ -287,6 +287,26 @@ check("jana login", r["success"], r)
 r = json.loads(c2.post(W + "album.php", data=dict(api="SYNO.PhotoStation.Album", method="list", version="1",
                                                   id=ids.album_id("2001"), type="album,photo,video")).text)
 check("jana cez skupinu vidi len Rodina", [i["info"]["name"] for i in r["data"]["items"]] == ["Rodina"], r)
+check("premenovanie na existujuce meno odmietnute", adm("user_rename", {"username": "jana", "new_name": "Kolega"}).status_code == 400)
+check("premenovanie na neplatne meno odmietnute", adm("user_rename", {"username": "jana", "new_name": "@jana"}).status_code == 400)
+check("premenovanie neexistujuceho odmietnute", adm("user_rename", {"username": "nikto", "new_name": "ktosi"}).status_code == 400)
+check("user_rename len velkost pismen", adm("user_rename", {"username": "jana", "new_name": "Jana"}).status_code == 200)
+check("user_rename", adm("user_rename", {"username": "Jana", "new_name": " janka "}).status_code == 200)
+st = adm("state").json()
+ju = [u for u in st["users"] if u["username"] == "janka"]
+check("premenovany ma skupinu", len(ju) == 1 and ju[0]["groups"] == ["Rodina"]
+      and not [u for u in st["users"] if u["username"].lower() == "jana"], st["users"])
+r = json.loads(c2.post(W + "album.php", data=dict(api="SYNO.PhotoStation.Album", method="list", version="1",
+                                                  id=ids.album_id("2001"), type="album,photo,video")).text)
+check("prihlasenie prezije premenovanie", [i["info"]["name"] for i in r.get("data", {}).get("items", [])] == ["Rodina"], r)
+c3 = TestClient(appmod.app)
+r = json.loads(c3.post(W + "auth.php", data=dict(api="SYNO.PhotoStation.Auth", method="login", version="1",
+                                                 username="janka", password="janaheslo1")).text)
+check("login pod novym menom so starym heslom", r["success"], r)
+r = json.loads(c3.post(W + "auth.php", data=dict(api="SYNO.PhotoStation.Auth", method="login", version="1",
+                                                 username="jana", password="janaheslo1")).text)
+check("stare meno sa uz neprihlasi", not r["success"], r)
+check("premenovanie spat", adm("user_rename", {"username": "janka", "new_name": "jana"}).status_code == 200)
 adm("group_update", {"name": "Rodina", "members": []})
 r = json.loads(c2.post(W + "album.php", data=dict(api="SYNO.PhotoStation.Album", method="list", version="1",
                                                   id=ids.album_id("2001/Rodina"), type="album,photo,video")).text)

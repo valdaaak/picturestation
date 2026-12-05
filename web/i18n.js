@@ -35,6 +35,8 @@ const I18N_SK = {
   "Rename": "Premenovať",
   "Name of the device": "Názov zariadenia",
   "Device renamed.": "Zariadenie premenované.",
+  "User renamed.": "Používateľ premenovaný.",
+  "New name of user {name}": "Nové meno používateľa {name}",
   "Remove": "Odstrániť",
   "Settings are for administrators only.": "Nastavenia sú len pre admina.",
   "Shared link": "Zdieľaný odkaz",
