@@ -49,12 +49,16 @@ class DSM(BaseHTTPRequestHandler):
             elif a[3] and q.get("otp_code") != a[3]:
                 out = {"success": False, "error": {"code": 404}}
             else:
-                out = {"success": True, "data": {"sid": "sid-" + q["account"], "synotoken": "tok"}}
+                # like DSM 7.4: a session opened with enable_syno_token gets no AppPrivilege from Initdata
+                tok = "T" if q.get("enable_syno_token") == "yes" else "N"
+                out = {"success": True, "data": {"sid": "sid" + tok + q["account"], "synotoken": "tok"}}
         elif q.get("api") == "SYNO.Core.Desktop.Initdata":
             name = q.get("_sid", "")[4:]
             a = ACCOUNTS[name]
             priv = {"SYNO.Desktop": True}
-            if a[1]:
+            if q.get("_sid", "")[3] == "T":
+                priv = {}
+            elif a[1]:
                 priv[APP] = True
             out = {"success": True, "data": {"AppPrivilege": priv, "Session": {"is_admin": a[2]}}}
         elif q.get("api") == "SYNO.API.Auth" and q.get("method") == "logout":

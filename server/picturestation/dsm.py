@@ -111,7 +111,7 @@ class _OtpFailed(_Failed):
 
 def _login(username: str, password: str, otp: str):
     q = {"api": "SYNO.API.Auth", "version": "6", "method": "login", "account": username,
-         "passwd": password, "format": "sid", "enable_syno_token": "yes"}
+         "passwd": password, "format": "sid"}  # no enable_syno_token: with it DSM 7.4 hides AppPrivilege
     if otp:
         q["otp_code"] = otp.strip()
     try:
@@ -135,10 +135,10 @@ def _login(username: str, password: str, otp: str):
             log.warning("DSM sign-in for %r: error %s", username, code)
         raise _Failed()
     d = a.get("data") or {}
-    sid, token = d.get("sid", ""), d.get("synotoken", "")
+    sid = d.get("sid", "")
     try:
         x = _call({"api": "SYNO.Core.Desktop.Initdata", "version": "1", "method": "get",
-                   "_sid": sid, "SynoToken": token})
+                   "_sid": sid})
         data = x.get("data") or {}
         allowed = bool((data.get("AppPrivilege") or {}).get(APP)) if APP else True
         sess = data.get("Session") or {}
