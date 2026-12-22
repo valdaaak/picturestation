@@ -1,6 +1,9 @@
 # Picturestation
 
-<img src="docs/logo/final/lockup-light.png" alt="Picturestation" width="420">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/final/lockup-dark.png">
+  <img src="docs/logo/final/lockup-light.png" alt="Picturestation" width="420">
+</picture>
 
 **A Photo Station 6 compatible photo gallery for Synology DSM 7.** [Slovensky](README.sk.md)
 

@@ -167,12 +167,13 @@ def wordmark(height, color, bold=False):
     return im.resize((im.width // S, im.height // S), Image.LANCZOS)
 
 
-def lockup(which, bg, fg, height=120, bold=False):
-    """Mark beside the wordmark, on bg."""
-    m = tile(which, height, bg=None)
+def lockup(which, bg, fg, height=120, bold=False, tile_bg=None):
+    """Mark beside the wordmark, on bg (None = transparent).
+    The mark is drawn in paper white, so on a light ground it needs its navy tile (tile_bg=NAVY)."""
+    m = tile(which, height, bg=tile_bg)
     wm = wordmark(int(height * 0.42), fg, bold)
     gap = height // 5
-    im = Image.new("RGBA", (m.width + gap + wm.width + 2, height), bg + (255,))
+    im = Image.new("RGBA", (m.width + gap + wm.width + 2, height), (bg + (255,)) if bg else (0, 0, 0, 0))
     im.alpha_composite(m, (0, 0))
     im.alpha_composite(wm, (m.width + gap, (height - wm.height) // 2))
     return im
@@ -191,8 +192,8 @@ def sheet():
         row.alpha_composite(tile(which, 80), (520, 120))
         row.alpha_composite(tile(which, 40), (630, 140))
         row.alpha_composite(lockup(which, NAVY, PAPER, 56), (380, 240))
-        row.alpha_composite(lockup(which, (236, 238, 242), INK, 110, bold=False), (900, 50))
-        row.alpha_composite(lockup(which, (236, 238, 242), INK, 60, bold=True), (900, 200))
+        row.alpha_composite(lockup(which, (236, 238, 242), INK, 110, bold=False, tile_bg=NAVY), (900, 50))
+        row.alpha_composite(lockup(which, (236, 238, 242), INK, 60, bold=True, tile_bg=NAVY), (900, 200))
         rows.append(row)
     out = Image.new("RGBA", (1700, 320 * 4 + 60), (255, 255, 255, 255))
     for i, r in enumerate(rows):
@@ -211,8 +212,9 @@ def final(which):
     for size in (16, 32, 48, 180, 192):
         tile(which, size).save(os.path.join(out, f"favicon-{size}.png"))
     tile(which, 1024, bg=None).save(os.path.join(out, "mark-1024.png"))
-    lockup(which, NAVY, PAPER, 200).save(os.path.join(out, "lockup-dark.png"))
-    lockup(which, (255, 255, 255), INK, 200).save(os.path.join(out, "lockup-light.png"))
+    # transparent, for dark and light pages (README picks one with prefers-color-scheme)
+    lockup(which, None, PAPER, 200).save(os.path.join(out, "lockup-dark.png"))
+    lockup(which, None, INK, 200, tile_bg=NAVY).save(os.path.join(out, "lockup-light.png"))
     wordmark(120, PAPER).save(os.path.join(out, "wordmark-dark.png"))
     wordmark(120, INK).save(os.path.join(out, "wordmark-light.png"))
     # TV splash
