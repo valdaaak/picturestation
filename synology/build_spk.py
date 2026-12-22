@@ -69,6 +69,56 @@ def demo_photos():
     return out
 
 
+# DSM install wizard: the gallery's first administrator. DSM passes the keys to postinst as environment
+# variables; DSM has no Slovak, so English (default) and Czech.
+WIZARD_TEXT = {
+    "enu": {
+        "step": "Gallery administrator",
+        "intro": "Picturestation has its own users, separate from DSM. Create the administrator of the gallery: "
+                 "with this name and password you sign in to the gallery to manage users, albums and settings.",
+        "title": "Gallery name", "admin": "Administrator name", "password": "Password",
+        "password2": "Password again", "short": "At least 8 characters.",
+        "badname": "Use letters, digits, dot, dash or underscore.", "mismatch": "The passwords do not match.",
+        "default_title": "Photos",
+    },
+    "csy": {
+        "step": "Správce galerie",
+        "intro": "Picturestation má vlastní uživatele, oddělené od DSM. Vytvořte správce galerie: tímto jménem "
+                 "a heslem se do galerie přihlásíte a budete spravovat uživatele, alba a nastavení.",
+        "title": "Název galerie", "admin": "Jméno správce", "password": "Heslo",
+        "password2": "Heslo znovu", "short": "Alespoň 8 znaků.",
+        "badname": "Použijte písmena, číslice, tečku, pomlčku nebo podtržítko.", "mismatch": "Hesla se neshodují.",
+        "default_title": "Fotky",
+    },
+}
+
+
+def wizard(lang):
+    w = WIZARD_TEXT[lang]
+    # compare with the first password field; if DSM's form API differs, let it through (never block the install)
+    same = ("{try{var f=this.findParentByType('form');var o=f&&f.getForm().findField('wizard_password');"
+            "if(o&&o.getValue()!==arguments[0]){return '" + w["mismatch"] + "';}}catch(e){}return true;}")
+    return [{
+        "step_title": w["step"],
+        "items": [
+            {"desc": w["intro"]},
+            {"type": "textfield", "subitems": [
+                {"key": "wizard_title", "desc": w["title"], "defaultValue": w["default_title"],
+                 "validator": {"allowBlank": True, "maxLength": 100}},
+                {"key": "wizard_admin", "desc": w["admin"], "defaultValue": "admin",
+                 "validator": {"allowBlank": False, "maxLength": 64,
+                               "regex": {"expr": "/^[A-Za-z0-9._-]+$/", "errorText": w["badname"]}}},
+            ]},
+            {"type": "password", "subitems": [
+                {"key": "wizard_password", "desc": w["password"],
+                 "validator": {"allowBlank": False, "minLength": 8, "minLengthText": w["short"]}},
+                {"key": "wizard_password2", "desc": w["password2"],
+                 "validator": {"allowBlank": False, "minLength": 8, "minLengthText": w["short"], "fn": same}},
+            ]},
+        ],
+    }]
+
+
 def build(a):
     pkg, share, port, image = a.name, a.share, a.port, a.image
     subst = {"@PKG@": pkg, "@PKG_LOWER@": pkg.lower(), "@SHARE@": share, "@PORT@": str(port), "@IMAGE@": image}
@@ -93,7 +143,7 @@ def build(a):
             add(t, f"ui/images/icon_{s}.png", png(s))
         ui = {".url": {f"SYNO.SDS._ThirdParty.App.{pkg}": {
             "type": "url", "title": a.title, "desc": "Photo gallery",
-            "icon": "images/icon_{0}.png", "allUsers": False,
+            "icon": "images/icon_{0}.png", "allUsers": True,
             "protocol": "http", "port": str(port), "url": "/"}}}
         add(t, "ui/config", text(json.dumps(ui, indent=2) + "\n"))
         add_dir(t, "demo")
@@ -144,6 +194,9 @@ def build(a):
         add_dir(t, "conf")
         add(t, "conf/privilege", text(json.dumps(privilege, indent=2) + "\n"))
         add(t, "conf/resource", text(json.dumps(resource, indent=2) + "\n"))
+        add_dir(t, "WIZARD_UIFILES")
+        add(t, "WIZARD_UIFILES/install_uifile", text(json.dumps(wizard("enu"), ensure_ascii=False, indent=2) + "\n"))
+        add(t, "WIZARD_UIFILES/install_uifile_csy", text(json.dumps(wizard("csy"), ensure_ascii=False, indent=2) + "\n"))
         add_dir(t, "scripts")
         scripts = {n: os.path.join(SRC, "scripts", n) for n in os.listdir(os.path.join(SRC, "scripts"))}
         for n in ("preinst", "preuninst", "postuninst", "preupgrade", "postupgrade"):

@@ -74,5 +74,31 @@ check("only one user", store.db().execute("SELECT COUNT(*) FROM users").fetchone
 check("IPv4-mapped IPv6 home address counts as home", setup._local("::ffff:10.0.0.5"))
 check("public IPv6 is not home", not setup._local("2a00:1450:4001::1"))
 
+
+
+def answers(**kw):
+    d = os.path.join(WORK, "data", "initial-admin")
+    os.makedirs(d, exist_ok=True)
+    for k, v in kw.items():
+        with open(os.path.join(d, k), "w", encoding="utf-8") as fh:
+            fh.write(v + "\n")
+    return d
+
+
+d = answers(username="druhy", password="druheheslo1", title="X")
+check("install wizard: refused when a user exists", setup.init_from_dir(d) == 1)
+check("install wizard: answers deleted after a refusal", not os.path.exists(d))
+store.db().execute("DELETE FROM users")
+d = answers(username="eva", password="kratke", title="X")
+check("install wizard: short password refused", setup.init_from_dir(d) == 1 and not setup._has_users())
+d = answers(username="eva", password="evineheslo1", title="Evine fotky")
+check("install wizard: administrator created", setup.init_from_dir(d) == 0)
+row = store.db().execute("SELECT admin, pw_hash FROM users WHERE username='eva'").fetchone()
+check("install wizard: eva is an administrator", row is not None and row[0] == 1)
+check("install wizard: password works", row is not None and store.check_pw("evineheslo1", row[1]))
+check("install wizard: title saved", store.get_setting("title") == "Evine fotky", store.get_setting("title"))
+check("install wizard: answers deleted", not os.path.exists(d))
+check("install wizard: no folder is fine", setup.init_from_dir(os.path.join(WORK, "nic")) == 0)
+
 print("\nCHYB:", fails)
 sys.exit(1 if fails else 0)

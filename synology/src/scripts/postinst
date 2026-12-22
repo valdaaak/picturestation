@@ -1,8 +1,9 @@
 #!/bin/sh
 # Runs as the package user after the files are installed (also on an upgrade).
 # 1. uid/gid for the container, so its files belong to the package user.
-# 2. One-time setup code for the first-start wizard, put into the link in the DSM main menu
-#    (that icon is shown to DSM administrators only). Once the gallery is set up, the link is plain.
+# 2. Answers of the DSM install wizard (WIZARD_UIFILES/install_uifile): one file per field in the package's
+#    private folder, readable by the package user only. The container creates the administrator from them
+#    on its first start and deletes them. DSM shows the wizard on a new install only.
 ENV="$SYNOPKG_PKGDEST/compose/.env"
 {
   echo "PUID=$(id -u)"
@@ -10,15 +11,12 @@ ENV="$SYNOPKG_PKGDEST/compose/.env"
 } > "$ENV"
 
 VAR=${SYNOPKG_PKGVAR:-/var/packages/$SYNOPKG_PKGNAME/var}
-CODE_FILE="$VAR/setup-code"
-UI="$SYNOPKG_PKGDEST/ui/config"
-if [ ! -s "$CODE_FILE" ] && [ ! -e "$VAR/picturestation.sqlite" ]; then
-  (umask 077; head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$CODE_FILE")
+if [ -n "${wizard_admin:-}" ] && [ -n "${wizard_password:-}" ]; then
+  umask 077
+  mkdir -p "$VAR/initial-admin"
+  printf '%s\n' "$wizard_admin" > "$VAR/initial-admin/username"
+  printf '%s\n' "$wizard_password" > "$VAR/initial-admin/password"
+  printf '%s\n' "${wizard_title:-}" > "$VAR/initial-admin/title"
+  echo "postinst: administrator from the install wizard saved for the first start" >> "$VAR/install.log"
 fi
-if [ -s "$CODE_FILE" ]; then
-  CODE=$(tr -cd '0-9a-zA-Z_-' < "$CODE_FILE")
-  sed -i "s|\"url\": \"/\"|\"url\": \"/?setup=$CODE\"|" "$UI"
-fi
-
-echo "postinst: $(id -u):$(id -g), setup code: $([ -s "$CODE_FILE" ] && echo yes || echo no)" >> "$VAR/install.log" 2>/dev/null
 exit 0

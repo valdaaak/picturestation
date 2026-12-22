@@ -51,11 +51,17 @@ for CC in $(printf '%s' "${PICTURESTATION_GEONAMES_COUNTRIES:-}" | tr 'a-z,' 'A-
   rm -rf "$G.tmp"
 done
 
+# Synology package: the administrator from the DSM install wizard (postinst leaves the answers here)
+if [ -d "$DATA/initial-admin" ]; then
+  python3 -m picturestation.setup "$DATA/initial-admin" || echo "warning: administrator from the install wizard not created" >&2
+  rm -rf "$DATA/initial-admin"
+fi
+
 HAS_USERS=0
 python3 -m picturestation.cli list | grep -v '^@' | grep -v '^ ' | grep -q . && HAS_USERS=1
 
 # With PICTURESTATION_SETUP=wizard the owner creates the administrator in the browser, with a one-time
-# setup code (the Synology package writes it at install time and puts it into the DSM menu link).
+# setup code from this log.
 if [ "${PICTURESTATION_SETUP:-}" = wizard ] && [ "$HAS_USERS" = 0 ]; then
   if [ ! -s "$DATA/setup-code" ]; then
     (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(16))' > "$DATA/setup-code")

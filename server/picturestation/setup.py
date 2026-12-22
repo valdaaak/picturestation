@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """First start in the browser: the owner creates the administrator and names the gallery.
 
-Only with PICTURESTATION_SETUP=wizard (the Synology package sets it), only in the main gallery and only
-while it has no user at all. Without the setting the old way stays: the container or the installer
-creates `admin` with a random password.
+Two ways to the first administrator:
+- the Synology package asks for it in the DSM install wizard; postinst leaves the answers in the
+  package's private folder and the container calls `python3 -m picturestation.setup <folder>` on
+  start, which creates the administrator and deletes the folder (init_from_dir).
+- with PICTURESTATION_SETUP=wizard (Docker) the browser shows a wizard in the main gallery while it has
+  no user at all. Without either the old way stays: `admin` with a random password.
 
-Two locks, because the first visitor would become the administrator:
-- a one-time setup code in DATA_DIR/setup-code. The Synology package writes it at install time and puts
-  it into the link in the DSM main menu (admins only); the container writes one and prints the link to
-  its log. A web page on the home network cannot know it, so DNS rebinding gets nowhere.
+The browser wizard has two locks, because the first visitor would become the administrator:
+- a one-time setup code in DATA_DIR/setup-code, written by the container, which prints the link with it
+  to its log. A web page on the home network cannot know it, so DNS rebinding gets nowhere.
 - the home network: a request from a public address, or through a proxy with a public address in
   X-Forwarded-For, is refused even when the proxy is not trusted (an attacker can only refuse himself).
 The code is deleted once the administrator exists.
@@ -18,6 +20,7 @@ import ipaddress
 import json
 import logging
 import os
+import sys
 import threading
 
 from starlette.concurrency import run_in_threadpool
@@ -73,7 +76,12 @@ def from_home_network(req: Request) -> bool:
     return all(_local(a) for a in fwd.split(",") if a.strip())
 
 
-def _create(body: dict) -> str:
+def _has_users() -> bool:
+    return store.db().execute("SELECT 1 FROM users LIMIT 1").fetchone() is not None
+
+
+def _insert_admin(body: dict, check, note: str) -> str:
+    """Validate and create the first administrator; check() under the lock must allow it."""
     name = (body.get("username") or "").strip()
     pw = body.get("password") or ""
     title = (body.get("title") or "").strip()[:100]
@@ -83,12 +91,49 @@ def _create(body: dict) -> str:
     if len(pw) < 8:
         raise ValueError("Password must have at least 8 characters.")
     with _lock:
-        if not needed():
+        if not check():
             raise PermissionError("The gallery is already set up.")
         store.db().execute("INSERT INTO users(username, pw_hash, admin, note) VALUES (?,?,1,?)",
-                           (name, store.hash_pw(pw), "created by the setup wizard"))
+                           (name, store.hash_pw(pw), note))
         store.set_setting("title", title or None)
         store.set_setting("language", lang if lang in i18n.LANGS else "auto")
+    return name
+
+
+def init_from_dir(path: str) -> int:
+    """Answers of the DSM install wizard: one file per field (username, password, title).
+    Creates the administrator in the main gallery if it has no user yet; deletes the files either way."""
+    body = {}
+    try:
+        for key in ("username", "password", "title"):
+            try:
+                with open(os.path.join(path, key), encoding="utf-8") as fh:
+                    body[key] = fh.read().rstrip("\r\n")
+            except OSError:
+                pass
+        if not body.get("username"):
+            return 0
+        try:
+            name = _insert_admin(body, lambda: not _has_users(), "created by the DSM install wizard")
+        except (ValueError, PermissionError) as e:
+            print(f"install wizard: no administrator created: {e}", file=sys.stderr)
+            return 1
+        print(f"install wizard: administrator {name} created")
+        return 0
+    finally:
+        for f in os.listdir(path) if os.path.isdir(path) else []:
+            try:
+                os.remove(os.path.join(path, f))
+            except OSError:
+                pass
+        try:
+            os.rmdir(path)
+        except OSError:
+            pass
+
+
+def _create(body: dict) -> str:
+    name = _insert_admin(body, needed, "created by the setup wizard")
     try:
         os.remove(code_file())
     except OSError:
@@ -132,3 +177,9 @@ async def api_setup(req: Request):
 
 
 routes = [Route("/api/setup", api_setup, methods=["POST"])]
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("usage: python3 -m picturestation.setup <folder with the install wizard answers>")
+    sys.exit(init_from_dir(sys.argv[1]))

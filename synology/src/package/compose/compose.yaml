@@ -10,7 +10,7 @@ services:
     volumes:
       # the package's shared folder: photos/ (the demo photos are copied there on first start)
       - /var/packages/@PKG@/shares/@SHARE@:/share
-      # database, thumbnails and the one-time setup code: the package's private folder, not visible in File Station
+      # database, thumbnails and the install wizard answers: the package's private folder, not visible in File Station
       - /var/packages/@PKG@/var:/data
       # demo photos shipped with the package, copied into an empty photos/ on first start
       - /var/packages/@PKG@/target/demo:/demo:ro
@@ -20,8 +20,6 @@ services:
       PICTURESTATION_ROOT: /share/photos
       PICTURESTATION_DATA: /data
       PICTURESTATION_TITLE: "Picturestation"
-      # the owner creates the administrator in the browser (link with the setup code in the DSM main menu)
-      PICTURESTATION_SETUP: wizard
     entrypoint:
       - /bin/sh
       - -c
