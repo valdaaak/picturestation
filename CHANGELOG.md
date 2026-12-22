@@ -4,6 +4,7 @@ Versions follow [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH. E
 
 ## Unreleased
 
+- A Picturestation data folder (one with `picturestation.sqlite` or `dsphoto.sqlite`) inside the photo folder is no longer shown as an album, indexed or served. This hides leftovers such as a `data` folder from an older install in the same shared folder.
 - Settings, Users: a user can be renamed (Rename in the edit dialog, `user_rename` in the admin API, `picturestation-user rename NAME NEW`). The password, rights, groups, open sessions and paired devices stay; a change of letter case only is allowed.
 
 ## 0.5.3 – 2026-11-23

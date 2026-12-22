@@ -2,8 +2,27 @@
 """ID poloziek presne ako Photo Station (sdk/WebAPI.php EncodeItemId, photoutil.php)."""
 import os
 import posixpath
+import time
 
 from . import config
+
+# Picturestation's own data folder (database, thumbnails) must never show up as an album,
+# even when someone puts it inside the photo folder.
+DATA_MARKERS = ("picturestation.sqlite", "dsphoto.sqlite")
+_data_dirs = {}  # absolute path -> (checked at, is data folder)
+_DATA_TTL = 60
+
+
+def is_data_dir(path: str) -> bool:
+    now = time.monotonic()
+    c = _data_dirs.get(path)
+    if c and now - c[0] < _DATA_TTL:
+        return c[1]
+    hit = any(os.path.exists(os.path.join(path, m)) for m in DATA_MARKERS)
+    if len(_data_dirs) > 5000:
+        _data_dirs.clear()
+    _data_dirs[path] = (now, hit)
+    return hit
 
 
 class BadId(ValueError):
@@ -40,6 +59,11 @@ def abs_path(rel: str) -> str:
     p = os.path.realpath(os.path.join(root, clean_rel(rel)))
     if p != root and not p.startswith(root + os.sep):
         raise BadId(rel)
+    d = p
+    while d != root and d.startswith(root + os.sep):
+        if is_data_dir(d):
+            raise BadId(rel)
+        d = os.path.dirname(d)
     return p
 
 

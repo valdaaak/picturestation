@@ -109,7 +109,8 @@ def scan_dir(rel: str):
                 # Bez stat() kazdeho suboru: cez NFS je to jeden dotaz na NAS na subor.
                 # Velkost a cas sa doplnia az pre zobrazene polozky (with_stat).
                 if e.is_dir(follow_symlinks=False):
-                    dirs.append({"name": n, "rel": r})
+                    if not ids.is_data_dir(e.path):
+                        dirs.append({"name": n, "rel": r})
                 else:
                     k = kind_of(n)
                     if k:
@@ -696,7 +697,8 @@ def index_once():
     seen = {}
     photo_root = config.current().root
     for root, dirs, _files in os.walk(photo_root, onerror=lambda e: None):
-        dirs[:] = sorted(d for d in dirs if not d.startswith((".", "@", "#")))
+        dirs[:] = sorted(d for d in dirs if not d.startswith((".", "@", "#"))
+                         and not ids.is_data_dir(os.path.join(root, d)))
         relroot = os.path.relpath(root, photo_root).replace(os.sep, "/")
         relroot = "" if relroot == "." else relroot
         try:
