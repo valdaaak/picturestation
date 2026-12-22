@@ -1,5 +1,8 @@
 # Picturestation as a DSM package: Container Manager runs this project (docker-project worker).
 # @PKG@, @SHARE@, @PORT@ and @IMAGE@ are filled in by build_spk.py.
+# PHOTO_SHARE comes from compose/.env, written by postinst from the install wizard. Container Manager
+# creates the project before postinst runs, so the first start uses the default; the package start right
+# after the install runs the project again with the .env and the container is recreated with the right folder.
 services:
   picturestation:
     image: @IMAGE@
@@ -8,22 +11,24 @@ services:
     ports:
       - "@PORT@:8080"
     volumes:
-      # the package's shared folder: photos/ (the demo photos are copied there on first start)
-      - /var/packages/@PKG@/shares/@SHARE@:/share
+      # the owner's shared folder with photos, read-only (DSM gives the package user read access to it)
+      - /var/packages/@PKG@/shares/${PHOTO_SHARE:-@SHARE@}:/photos:ro
       # database, thumbnails and the install wizard answers: the package's private folder, not visible in File Station
       - /var/packages/@PKG@/var:/data
-      # demo photos shipped with the package, copied into an empty photos/ on first start
+      # demo photos shipped with the package, shown while the photo folder is empty
       - /var/packages/@PKG@/target/demo:/demo:ro
     environment:
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
-      PICTURESTATION_ROOT: /share/photos
+      PICTURESTATION_ROOT: /photos
       PICTURESTATION_DATA: /data
       PICTURESTATION_TITLE: "Picturestation"
     entrypoint:
       - /bin/sh
       - -c
       - |
-        mkdir -p /share/photos
-        if [ -z "$$(ls -A /share/photos)" ]; then cp -r /demo/. /share/photos/; fi
+        if [ -z "$$(ls -A /photos 2>/dev/null | grep -v '^@eaDir$$' | grep -v '^#recycle$$')" ]; then
+          echo "the photo folder is empty: showing the demo photos until the next start"
+          export PICTURESTATION_ROOT=/demo
+        fi
         exec /usr/local/bin/entrypoint.sh

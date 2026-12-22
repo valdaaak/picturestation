@@ -4,13 +4,21 @@
 # 2. Answers of the DSM install wizard (WIZARD_UIFILES/install_uifile): one file per field in the package's
 #    private folder, readable by the package user only. The container creates the administrator from them
 #    on its first start and deletes them. DSM shows the wizard on a new install only.
+VAR=${SYNOPKG_PKGVAR:-/var/packages/$SYNOPKG_PKGNAME/var}
+
+# 3. The shared folder with the photos: from the wizard (install, or the upgrade wizard that shows the saved
+#    one), kept in the private folder, because an upgrade replaces the whole target with compose/.env.
+if [ -n "${wizard_photo_share:-}" ]; then
+  printf '%s\n' "$wizard_photo_share" > "$VAR/photo-share"
+fi
+PHOTO_SHARE=$(cat "$VAR/photo-share" 2>/dev/null | tr -d '\r\n')
+
 ENV="$SYNOPKG_PKGDEST/compose/.env"
 {
   echo "PUID=$(id -u)"
   echo "PGID=$(id -g)"
+  [ -z "$PHOTO_SHARE" ] || echo "PHOTO_SHARE=$PHOTO_SHARE"
 } > "$ENV"
-
-VAR=${SYNOPKG_PKGVAR:-/var/packages/$SYNOPKG_PKGNAME/var}
 if [ -n "${wizard_admin:-}" ] && [ -n "${wizard_password:-}" ]; then
   umask 077
   mkdir -p "$VAR/initial-admin"

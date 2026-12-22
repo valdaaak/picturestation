@@ -4,7 +4,9 @@
     python build_spk.py --name PicturestationTest --port 18080 --image ghcr.io/valdaaak/picturestation:0.5.3
 
 The package holds no Python: Container Manager pulls the image and runs the compose project
-(docker-project worker). DSM creates a shared folder for the package with photos/ and data/.
+(docker-project worker). The install wizard asks for the administrator and for the shared folder with the
+photos; DSM gives the package read access to that folder (data-share), the database stays in the package's
+private folder.
 Needs Pillow (icons and demo photos).
 """
 import argparse
@@ -80,6 +82,12 @@ WIZARD_TEXT = {
         "password2": "Password again", "short": "At least 8 characters.",
         "badname": "Use letters, digits, dot, dash or underscore.", "mismatch": "The passwords do not match.",
         "default_title": "Photos",
+        "photos_step": "Photos",
+        "photos_intro": "Picturestation shows the photos from one shared folder and only reads it: it never changes, "
+                        "moves or deletes your photos. Enter the name of the shared folder, as in File Station. "
+                        "While it is empty, the gallery shows demo photos.",
+        "share": "Shared folder with photos", "badshare": "Enter the name of a shared folder, without slashes.",
+        "upgrade_intro": "The gallery keeps showing the photos from this shared folder.",
     },
     "csy": {
         "step": "Správce galerie",
@@ -89,11 +97,47 @@ WIZARD_TEXT = {
         "password2": "Heslo znovu", "short": "Alespoň 8 znaků.",
         "badname": "Použijte písmena, číslice, tečku, pomlčku nebo podtržítko.", "mismatch": "Hesla se neshodují.",
         "default_title": "Fotky",
+        "photos_step": "Fotky",
+        "photos_intro": "Picturestation zobrazuje fotky z jedné sdílené složky a pouze je čte: vaše fotky nikdy "
+                        "nemění, nepřesouvá ani nemaže. Zadejte název sdílené složky tak, jak je ve File Station. "
+                        "Dokud je prázdná, galerie ukazuje ukázkové fotky.",
+        "share": "Sdílená složka s fotkami", "badshare": "Zadejte název sdílené složky, bez lomítek.",
+        "upgrade_intro": "Galerie bude dál zobrazovat fotky z této sdílené složky.",
     },
 }
 
 
-def wizard(lang):
+SHARE_RE = '/^[^\\\\/:*?"<>|.][^\\\\/:*?"<>|]*$/'
+
+
+def share_step(w, default, intro):
+    return {"step_title": w["photos_step"], "items": [
+        {"desc": intro},
+        {"type": "textfield", "subitems": [
+            {"key": "wizard_photo_share", "desc": w["share"], "defaultValue": default,
+             "validator": {"allowBlank": False, "maxLength": 32,
+                           "regex": {"expr": SHARE_RE, "errorText": w["badshare"]}}}]},
+    ]}
+
+
+def upgrade_script(default):
+    """upgrade_uifile.sh: the same field, filled with the folder saved at install time (DSM does not
+    remember wizard answers, and the data-share resource needs the name again)."""
+    steps = {lang: json.dumps([share_step(w, "@SHARE@", w["upgrade_intro"])], ensure_ascii=False)
+             for lang, w in WIZARD_TEXT.items()}
+    return f"""#!/bin/sh
+S=$(tr -d '\\r\\n' 2>/dev/null < "/var/packages/$SYNOPKG_PKGNAME/var/photo-share")
+case "$S" in ''|*[\\\\/:*?\\"\\<\\>\\|]*) S='{default}' ;; esac
+case "$SYNOPKG_DSM_LANGUAGE" in
+  csy) J='{steps["csy"]}' ;;
+  *) J='{steps["enu"]}' ;;
+esac
+printf '%s\\n' "${{J%%@SHARE@*}}$S${{J#*@SHARE@}}" > "$SYNOPKG_TEMP_LOGFILE"
+exit 0
+"""
+
+
+def wizard(lang, default_share):
     w = WIZARD_TEXT[lang]
     # compare with the first password field; if DSM's form API differs, let it through (never block the install)
     same = ("{try{var f=this.findParentByType('form');var o=f&&f.getForm().findField('wizard_password');"
@@ -116,7 +160,7 @@ def wizard(lang):
                  "validator": {"allowBlank": False, "minLength": 8, "minLengthText": w["short"], "fn": same}},
             ]},
         ],
-    }]
+    }, share_step(w, default_share, w["photos_intro"])]
 
 
 def build(a):
@@ -176,7 +220,8 @@ def build(a):
 
     privilege = {"defaults": {"run-as": "package"}}
     resource = {
-        "data-share": {"shares": [{"name": share, "permission": {"rw": [pkg]}}]},
+        # the owner's photo folder from the wizard: kept if it exists, only read access for the package user
+        "data-share": {"shares": [{"name": "{{wizard_photo_share}}", "permission": {"ro": [pkg]}}]},
         # no port-config: Container Manager registers the container's port itself (docker_<project>.sc);
         # a second section with the same port makes its registration fail and the install with it
         "docker-project": {"projects": [{"name": pkg.lower(), "path": "compose"}]},
@@ -193,8 +238,9 @@ def build(a):
         add(t, "conf/privilege", text(json.dumps(privilege, indent=2) + "\n"))
         add(t, "conf/resource", text(json.dumps(resource, indent=2) + "\n"))
         add_dir(t, "WIZARD_UIFILES")
-        add(t, "WIZARD_UIFILES/install_uifile", text(json.dumps(wizard("enu"), ensure_ascii=False, indent=2) + "\n"))
-        add(t, "WIZARD_UIFILES/install_uifile_csy", text(json.dumps(wizard("csy"), ensure_ascii=False, indent=2) + "\n"))
+        add(t, "WIZARD_UIFILES/install_uifile", text(json.dumps(wizard("enu", share), ensure_ascii=False, indent=2) + "\n"))
+        add(t, "WIZARD_UIFILES/install_uifile_csy", text(json.dumps(wizard("csy", share), ensure_ascii=False, indent=2) + "\n"))
+        add(t, "WIZARD_UIFILES/upgrade_uifile.sh", text(upgrade_script(share)), 0o755)
         add_dir(t, "scripts")
         scripts = {n: os.path.join(SRC, "scripts", n) for n in os.listdir(os.path.join(SRC, "scripts"))}
         for n in ("preinst", "preuninst", "postuninst", "preupgrade", "postupgrade"):
@@ -211,12 +257,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--name", default="Picturestation")
     p.add_argument("--title", default=None)
-    p.add_argument("--share", default=None, help="shared folder name, default: lower-case name")
+    p.add_argument("--share", default="photo", help="shared folder with the photos offered in the install wizard")
     p.add_argument("--port", type=int, default=18080)
     p.add_argument("--image", default="ghcr.io/valdaaak/picturestation:latest")
     p.add_argument("--version", default="0.5.3-0001")
     p.add_argument("--out", default=os.path.join(HERE, "dist"))
     a = p.parse_args()
     a.title = a.title or a.name
-    a.share = a.share or a.name.lower()
     build(a)
