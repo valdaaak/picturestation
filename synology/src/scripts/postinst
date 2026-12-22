@@ -5,18 +5,21 @@
 #    private folder, readable by the package user only. The container creates the administrator from them
 #    on its first start and deletes them. DSM shows the wizard on a new install only.
 VAR=${SYNOPKG_PKGVAR:-/var/packages/$SYNOPKG_PKGNAME/var}
+# etc: package files the container never sees (var is its /data, writable from inside)
+ETC="/var/packages/$SYNOPKG_PKGNAME/etc"
+LOG="$ETC/install.log"
 
 # 3. The shared folder with the photos: from the wizard (install, or the upgrade wizard that shows the saved
-#    one), kept in the private folder. etc/photos links to DSM's link for the share (shares/<name>), which
-#    the data-share resource made; the container mounts etc/photos (etc is not visible in the container).
+#    one), kept in etc/photo-share. etc/photos links to DSM's link for the share (shares/<name>), which
+#    the data-share resource made; the container mounts etc/photos.
 if [ -n "${wizard_photo_share:-}" ]; then
-  printf '%s\n' "$wizard_photo_share" > "$VAR/photo-share"
+  rm -f "$ETC/photo-share"
+  printf '%s\n' "$wizard_photo_share" > "$ETC/photo-share"
 fi
-PHOTO_SHARE=$(cat "$VAR/photo-share" 2>/dev/null | tr -d '\r\n')
+PHOTO_SHARE=$(head -c 64 "$ETC/photo-share" 2>/dev/null | tr -d '\r\n')
 case "$PHOTO_SHARE" in
-  ''|.*|*/*) echo "postinst: no valid photo share ('$PHOTO_SHARE')" >> "$VAR/install.log" ;;
+  ''|.*|*/*) echo "postinst: no valid photo share" >> "$LOG" ;;
   *)
-    ETC="/var/packages/$SYNOPKG_PKGNAME/etc"
     # Docker may have made an empty folder here when it created the container: replace it with the link
     [ -L "$ETC/photos" ] || rmdir "$ETC/photos" 2>/dev/null
     ln -sfn "/var/packages/$SYNOPKG_PKGNAME/shares/$PHOTO_SHARE" "$ETC/photos"
@@ -30,10 +33,11 @@ ENV="$SYNOPKG_PKGDEST/compose/.env"
 } > "$ENV"
 if [ -n "${wizard_admin:-}" ] && [ -n "${wizard_password:-}" ]; then
   umask 077
-  mkdir -p "$VAR/initial-admin"
+  rm -rf "$VAR/initial-admin"  # never write through something the container left there
+  mkdir "$VAR/initial-admin"
   printf '%s\n' "$wizard_admin" > "$VAR/initial-admin/username"
   printf '%s\n' "$wizard_password" > "$VAR/initial-admin/password"
   printf '%s\n' "${wizard_title:-}" > "$VAR/initial-admin/title"
-  echo "postinst: administrator from the install wizard saved for the first start" >> "$VAR/install.log"
+  echo "postinst: administrator from the install wizard saved for the first start" >> "$LOG"
 fi
 exit 0

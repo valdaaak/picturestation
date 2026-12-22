@@ -126,7 +126,7 @@ def upgrade_script(default):
     steps = {lang: json.dumps([share_step(w, "@SHARE@", w["upgrade_intro"])], ensure_ascii=False)
              for lang, w in WIZARD_TEXT.items()}
     return f"""#!/bin/sh
-S=$(tr -d '\\r\\n' 2>/dev/null < "/var/packages/$SYNOPKG_PKGNAME/var/photo-share")
+S=$(head -c 64 "/var/packages/$SYNOPKG_PKGNAME/etc/photo-share" 2>/dev/null | tr -d '\\r\\n')
 case "$S" in ''|*[\\\\/:*?\\"\\<\\>\\|]*) S='{default}' ;; esac
 case "$SYNOPKG_DSM_LANGUAGE" in
   csy) J='{steps["csy"]}' ;;
