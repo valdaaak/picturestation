@@ -297,7 +297,7 @@ cd server
 python3 tests/test_api.py /tmp/ps-test     # server and API (needs python3-starlette, -uvicorn, -pil, -httpx)
 python3 tests/test_cookie.py /tmp/ps-cookie
 python3 tests/test_i18n.py                 # every text has a translation
-python3 tools/make_demo.py /tmp/demo       # demo library with generated photos
+python3 tools/make_demo.py /tmp/demo       # demo library (CC0 photos, see tools/demo-photos)
 ```
 
 The browser checks in `server/tests/*_check.py` use Playwright with Microsoft Edge against a running gallery.

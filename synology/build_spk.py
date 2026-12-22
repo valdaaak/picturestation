@@ -134,9 +134,6 @@ def build(a):
         with open(os.path.join(SRC, "package", "compose", "compose.yaml"), encoding="utf-8") as f:
             add_dir(t, "compose")
             add(t, "compose/compose.yaml", text(fill(f.read())))
-        add_dir(t, "port_conf")
-        add(t, f"port_conf/{pkg}.sc", text(
-            f'[{pkg}]\ntitle="{a.title}"\ndesc="{a.title} web gallery"\nport_forward="no"\ndst.ports="{port}/tcp"\n'))
         add_dir(t, "ui")
         add_dir(t, "ui/images")
         for s in (16, 24, 32, 48, 64, 72, 256):
@@ -180,7 +177,8 @@ def build(a):
     privilege = {"defaults": {"run-as": "package"}}
     resource = {
         "data-share": {"shares": [{"name": share, "permission": {"rw": [pkg]}}]},
-        "port-config": {"protocol-file": f"port_conf/{pkg}.sc"},
+        # no port-config: Container Manager registers the container's port itself (docker_<project>.sc);
+        # a second section with the same port makes its registration fail and the install with it
         "docker-project": {"projects": [{"name": pkg.lower(), "path": "compose"}]},
     }
 
