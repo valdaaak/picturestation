@@ -98,6 +98,8 @@ const I18N_SK = {
   "Sign in": "Prihlásiť",
   "Nothing found.": "Nič sa nenašlo.",
   "The album is empty.": "Album je prázdny.",
+  "No photos yet. In File Station, upload them to the shared folder \u201c{name}\u201d, then reload this page.":
+    "Zatiaľ tu nie sú žiadne fotky. Nahraj ich vo File Station do zdieľaného priečinka \u201e{name}\u201c a potom obnov túto stránku.",
   "password": "heslo",
   "public": "verejný",
   "The browser cannot play this video.": "Toto video prehliadač neprehrá.",

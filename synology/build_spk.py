@@ -7,7 +7,7 @@ The package holds no Python: Container Manager pulls the image and runs the comp
 (docker-project worker). The install wizard asks for the administrator and for the shared folder with the
 photos; DSM gives the package read access to that folder (data-share), the database stays in the package's
 private folder.
-Needs Pillow (icons and demo photos).
+Needs Pillow (icons).
 """
 import argparse
 import hashlib
@@ -55,22 +55,6 @@ def png(size):
     return b.getvalue()
 
 
-def demo_photos():
-    """Demo library from server/tools/make_demo.py, as {relative path: bytes}."""
-    import tempfile
-    sys.path.insert(0, os.path.join(REPO, "server", "tools"))
-    import make_demo
-    out = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        make_demo.main(tmp)
-        for root, _dirs, files in os.walk(tmp):
-            for f in files:
-                p = os.path.join(root, f)
-                with open(p, "rb") as fh:
-                    out[os.path.relpath(p, tmp).replace(os.sep, "/")] = fh.read()
-    return out
-
-
 # DSM install wizard: the gallery's first administrator. DSM passes the keys to postinst as environment
 # variables; DSM has no Slovak, so English (default) and Czech.
 WIZARD_TEXT = {
@@ -85,7 +69,7 @@ WIZARD_TEXT = {
         "photos_step": "Photos",
         "photos_intro": "Picturestation shows the photos from one shared folder and only reads it: it never changes, "
                         "moves or deletes your photos. Choose the shared folder from the list. "
-                        "While it is empty, the gallery shows demo photos.",
+                        "Photos you add to it later show up in the gallery on their own.",
         "share": "Shared folder with photos", "badshare": "Choose a shared folder, or type its name without slashes.",
         "upgrade_intro": "The gallery keeps showing the photos from this shared folder.",
     },
@@ -100,7 +84,7 @@ WIZARD_TEXT = {
         "photos_step": "Fotky",
         "photos_intro": "Picturestation zobrazuje fotky z jedné sdílené složky a pouze je čte: vaše fotky nikdy "
                         "nemění, nepřesouvá ani nemaže. Vyberte sdílenou složku ze seznamu. "
-                        "Dokud je prázdná, galerie ukazuje ukázkové fotky.",
+                        "Fotky, které do ní později přidáte, se v galerii objeví samy.",
         "share": "Sdílená složka s fotkami", "badshare": "Vyberte sdílenou složku, nebo zadejte její název bez lomítek.",
         "upgrade_intro": "Galerie bude dál zobrazovat fotky z této sdílené složky.",
     },
@@ -242,16 +226,6 @@ def build(a):
             "icon": "images/icon_{0}.png", "allUsers": True,
             "protocol": "http", "port": str(port), "url": "/"}}}
         add(t, "ui/config", text(json.dumps(ui, indent=2) + "\n"))
-        add_dir(t, "demo")
-        made = set()
-        for rel, data in sorted(demo_photos().items()):
-            parts = rel.split("/")[:-1]
-            for i in range(1, len(parts) + 1):
-                d = "demo/" + "/".join(parts[:i])
-                if d not in made:
-                    add_dir(t, d)
-                    made.add(d)
-            add(t, "demo/" + rel, data)
     package_tgz = inner.getvalue()
 
     info = {

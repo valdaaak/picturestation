@@ -25,6 +25,10 @@ case "$PHOTO_SHARE" in
     ln -sfn "/var/packages/$SYNOPKG_PKGNAME/shares/$PHOTO_SHARE" "$ETC/photos"
     # the name is checked above and the log is in etc, out of the container's reach
     echo "postinst: $(date '+%F %T') photo share '$PHOTO_SHARE' (${SYNOPKG_PKG_STATUS:-?})" >> "$LOG"
+    # for the gallery's hint on an empty library ("add photos to the shared folder ..."); only shown, never
+    # trusted: postinst reads the share from etc. var/photo-share is a leftover of older test builds.
+    printf '%s\n' "$PHOTO_SHARE" > "$VAR/photo-share-name"
+    rm -f "$VAR/photo-share"
     ;;
 esac
 

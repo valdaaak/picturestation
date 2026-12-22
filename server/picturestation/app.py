@@ -386,7 +386,21 @@ def api_info(ctx: Ctx):
         "virtual_tag": {"people_tag": bool(ctx.r["people"] and store.db().execute("SELECT 1 FROM people LIMIT 1").fetchone()),
                         "geo_tag": geo.available(), "desc_tag": True},
         "paging_item_count": 120, "show_album_hit": False, "show_lightbox_information": True,
+        "photo_share": _photo_share_name() if ctx.perm.admin else "",
     })
+
+
+def _photo_share_name() -> str:
+    """The DSM shared folder behind the main library (written by the Synology package), for the hint on an
+    empty library. Display only."""
+    if not config.current().is_main:
+        return ""
+    try:
+        with open(os.path.join(config.DATA_DIR, "photo-share-name"), encoding="utf-8") as f:
+            n = f.read(64).strip()
+    except OSError:
+        return ""
+    return n if n and not any(c in n for c in '/\\:*?"<>|') and not any(ord(c) < 32 for c in n) else ""
 
 
 def album_order(rel: str) -> str:

@@ -638,6 +638,9 @@ function showEmpty(msg) {
     const b = el("button", "link", t("Sign in"));
     b.onclick = () => showLogin();
     e.append(b);
+  } else if (S.view === "album" && !S.albumId && S.photoShare) {
+    e.textContent = t("No photos yet. In File Station, upload them to the shared folder \u201c{name}\u201d, then reload this page.")
+      .replace("{name}", S.photoShare);
   } else e.textContent = S.view === "search" ? t("Nothing found.") : t("The album is empty.");
 }
 
@@ -1103,6 +1106,7 @@ async function loadInfo() {
     S.title = info.title || t("Photos");
     S.infoDownload = S.canDownload = info.allow_download_orig !== false;
     S.hideSearch = !!info.hide_search;
+    S.photoShare = info.photo_share || "";
     $("brand").textContent = S.title;
     document.title = S.title;
     document.querySelector('.tabs a[data-tab="timeline"]').hidden = !!info.disable_timeline;

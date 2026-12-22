@@ -17,20 +17,9 @@ services:
       - /var/packages/@PKG@/etc/photos:/photos:ro
       # database, thumbnails and the install wizard answers: the package's private folder, not visible in File Station
       - /var/packages/@PKG@/var:/data
-      # demo photos shipped with the package, shown while the photo folder is empty
-      - /var/packages/@PKG@/target/demo:/demo:ro
     environment:
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
       PICTURESTATION_ROOT: /photos
       PICTURESTATION_DATA: /data
       PICTURESTATION_TITLE: "Picturestation"
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        if [ -z "$$(ls -A /photos 2>/dev/null | grep -v '^@eaDir$$' | grep -v '^#recycle$$')" ]; then
-          echo "the photo folder is empty: showing the demo photos until the next start"
-          export PICTURESTATION_ROOT=/demo
-        fi
-        exec /usr/local/bin/entrypoint.sh
