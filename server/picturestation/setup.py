@@ -100,9 +100,33 @@ def _insert_admin(body: dict, check, note: str) -> str:
     return name
 
 
+def _reset_admin(body: dict) -> str:
+    """The gallery already has users (DSM keeps the package's data when it is uninstalled): the name from the
+    install wizard becomes an administrator with the wizard's password, created if it does not exist. Other
+    users, albums and settings stay; the gallery's title is kept. Old sign-ins of that user end."""
+    name = (body.get("username") or "").strip()
+    pw = body.get("password") or ""
+    if not store.valid_name(name):
+        raise ValueError("Invalid name.")
+    if len(pw) < 8:
+        raise ValueError("Password must have at least 8 characters.")
+    db = store.db()
+    with _lock:
+        u = store.get_user(name)
+        if u is None:
+            db.execute("INSERT INTO users(username, pw_hash, admin, note) VALUES (?,?,1,?)",
+                       (name, store.hash_pw(pw), "created by the DSM install wizard"))
+            return f"administrator {name} created"
+        name = u["username"]
+        db.execute("UPDATE users SET pw_hash=?, admin=1, disabled=0 WHERE username=?", (store.hash_pw(pw), name))
+        db.execute("DELETE FROM sessions WHERE username=?", (name,))
+    return f"password of administrator {name} set"
+
+
 def init_from_dir(path: str) -> int:
     """Answers of the DSM install wizard: one file per field (username, password, title).
-    Creates the administrator in the main gallery if it has no user yet; deletes the files either way."""
+    A new gallery gets the administrator and title; a gallery kept from an earlier install gets the
+    administrator's password reset (see _reset_admin). Deletes the files either way."""
     body = {}
     try:
         for key in ("username", "password", "title"):
@@ -114,11 +138,15 @@ def init_from_dir(path: str) -> int:
         if not body.get("username"):
             return 0
         try:
-            name = _insert_admin(body, lambda: not _has_users(), "created by the DSM install wizard")
+            if _has_users():
+                done = _reset_admin(body)
+            else:
+                done = "administrator " + _insert_admin(body, lambda: not _has_users(),
+                                                        "created by the DSM install wizard") + " created"
         except (ValueError, PermissionError) as e:
-            print(f"install wizard: no administrator created: {e}", file=sys.stderr)
+            print(f"install wizard: no administrator set: {e}", file=sys.stderr)
             return 1
-        print(f"install wizard: administrator {name} created")
+        print(f"install wizard: {done}")
         return 0
     finally:
         for f in os.listdir(path) if os.path.isdir(path) else []:

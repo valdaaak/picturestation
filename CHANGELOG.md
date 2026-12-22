@@ -4,6 +4,7 @@ Versions follow [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH. E
 
 ## Unreleased
 
+- Install wizard (Synology package): on a reinstall, where DSM kept the gallery's data, the administrator from the wizard gets the wizard's password and administrator rights (created if the name is new) instead of being skipped. Other users, albums, settings and the title stay. This also resets a forgotten administrator password.
 - An empty library tells an administrator where to add photos. In the Synology package it names the shared folder chosen at install (“upload them to the shared folder …, then reload this page”); the package no longer ships demo photos.
 - A Picturestation data folder (one with `picturestation.sqlite` or `dsphoto.sqlite`) inside the photo folder is no longer shown as an album, indexed or served. This hides leftovers such as a `data` folder from an older install in the same shared folder.
 - Settings, Users: a user can be renamed (Rename in the edit dialog, `user_rename` in the admin API, `picturestation-user rename NAME NEW`). The password, rights, groups, open sessions and paired devices stay; a change of letter case only is allowed.

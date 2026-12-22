@@ -85,9 +85,27 @@ def answers(**kw):
     return d
 
 
+# gallery kept from an earlier install (DSM keeps the package's data): the wizard's admin is set, nothing else
+title_before = store.get_setting("title")
 d = answers(username="druhy", password="druheheslo1", title="X")
-check("install wizard: refused when a user exists", setup.init_from_dir(d) == 1)
-check("install wizard: answers deleted after a refusal", not os.path.exists(d))
+check("reinstall: new name becomes an administrator", setup.init_from_dir(d) == 0)
+row = store.db().execute("SELECT admin, pw_hash FROM users WHERE username='druhy'").fetchone()
+check("reinstall: druhy is admin with the wizard password", row and row[0] == 1 and store.check_pw("druheheslo1", row[1]))
+check("reinstall: title kept", store.get_setting("title") == title_before, store.get_setting("title"))
+check("reinstall: answers deleted", not os.path.exists(d))
+store.db().execute("UPDATE users SET admin=0, disabled=1 WHERE username='druhy'")
+d = answers(username="druhy", password="noveheslo22", title="X")
+check("reinstall: existing user reset", setup.init_from_dir(d) == 0)
+row = store.db().execute("SELECT admin, disabled, pw_hash FROM users WHERE username='druhy'").fetchone()
+check("reinstall: admin again, enabled, new password",
+      row and row[0] == 1 and row[1] == 0 and store.check_pw("noveheslo22", row[2])
+      and not store.check_pw("druheheslo1", row[2]))
+n_users = store.db().execute("SELECT COUNT(*) FROM users").fetchone()[0]
+d = answers(username="druhy", password="kratke", title="X")
+check("reinstall: short password refused, nothing changed", setup.init_from_dir(d) == 1
+      and store.check_pw("noveheslo22", store.get_user("druhy")["pw_hash"]))
+check("reinstall: answers deleted after a refusal", not os.path.exists(d))
+check("reinstall: no users added", store.db().execute("SELECT COUNT(*) FROM users").fetchone()[0] == n_users)
 store.db().execute("DELETE FROM users")
 d = answers(username="eva", password="kratke", title="X")
 check("install wizard: short password refused", setup.init_from_dir(d) == 1 and not setup._has_users())
