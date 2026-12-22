@@ -29,6 +29,9 @@ SK = {
     "Open the gallery with the setup link: in Synology from the DSM main menu, in Docker from the container log.":
         "Galériu otvor cez odkaz na nastavenie: v Synology z hlavného menu DSM, v Dockeri z logu kontajnera.",
     "Such a user already exists.": "Taký používateľ už existuje.",
+    "The NAS administrator has not allowed you to add users. Share albums with Synology users or by a link.":
+        "Administrátor NAS ti nepovolil pridávať používateľov. Albumy sprístupni používateľom Synology alebo odkazom.",
+    "A personal gallery is managed by its owner.": "Osobnú galériu spravuje jej majiteľ.",
     "At least one administrator must remain.": "Aspoň jeden admin musí zostať.",
     "The last administrator cannot be disabled.": "Posledného admina nemožno zablokovať.",
     "You cannot delete yourself.": "Sám seba zmazať nemôžeš.",

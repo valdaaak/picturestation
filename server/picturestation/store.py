@@ -266,6 +266,9 @@ def db() -> sqlite3.Connection:
         if "dsm" not in ucols:
             # 1 = a DSM account (sign-in with DSM accounts); 0 = the gallery's own user
             con.execute("ALTER TABLE users ADD COLUMN dsm INTEGER NOT NULL DEFAULT 0")
+        if "personal_users" not in ucols:
+            # main gallery, DSM account: may add its own users (name and password) in its personal gallery
+            con.execute("ALTER TABLE users ADD COLUMN personal_users INTEGER NOT NULL DEFAULT 0")
         if "owner" not in {r[1] for r in con.execute("PRAGMA table_info(galleries)")}:
             # the DSM account whose home folder the gallery shows ('' = a gallery made in Settings)
             con.execute("ALTER TABLE galleries ADD COLUMN owner TEXT NOT NULL DEFAULT ''")

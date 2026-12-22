@@ -75,7 +75,8 @@ def state(_me, _b):
     users = []
     for u in db.execute("SELECT * FROM users ORDER BY username COLLATE NOCASE"):
         users.append({"username": u["username"], "admin": bool(u["admin"]), "disabled": bool(u["disabled"]),
-                      "note": u["note"] or "", "grants": _grants(u["username"]),
+                      "note": u["note"] or "", "grants": _grants(u["username"]), "dsm": bool(u["dsm"]),
+                      "personal_users": bool(u["personal_users"]),
                       "groups": [g for g, ms in members.items() if u["username"].lower() in (m.lower() for m in ms)]})
     groups = [{"name": g["name"], "note": g["note"] or "", "members": members.get(g["name"].lower(), []),
                "grants": _grants(store.GROUP_PREFIX + g["name"])}
@@ -85,7 +86,9 @@ def state(_me, _b):
     for u in users:
         u["groups"] = sorted(names.get(g, g) for g in u["groups"])
     from . import __version__
+    from . import galleries
     return {"version": __version__, "is_main": config.current().is_main,
+            "homes": bool(config.HOMES), "can_add_users": galleries.may_add_users(),
             "best_pending": db.execute("SELECT COUNT(DISTINCT path) FROM best_proposals").fetchone()[0], "users": users, "groups": groups, "guest": {"grants": _grants(store.GUEST)},
             "settings": {"title": store.get_setting("title", store.default_title()), **store.flags(),
                          "root_album_order": store.get_setting("root_album_order", "asc"),
@@ -93,6 +96,9 @@ def state(_me, _b):
 
 
 def user_create(_me, b):
+    from . import galleries
+    if not galleries.may_add_users():
+        raise AdminError("The NAS administrator has not allowed you to add users. Share albums with Synology users or by a link.")
     name = (b.get("username") or "").strip()
     if not store.valid_name(name):
         raise AdminError("Invalid name.")
@@ -122,6 +128,8 @@ def user_update(me, b):
             db.execute("DELETE FROM sessions WHERE username=?", (name,))
     if "note" in b:
         db.execute("UPDATE users SET note=? WHERE username=?", ((b["note"] or "").strip(), name))
+    if "personal_users" in b and config.current().is_main:
+        db.execute("UPDATE users SET personal_users=? WHERE username=?", (int(bool(b["personal_users"])), name))
     if b.get("password"):
         db.execute("UPDATE users SET pw_hash=? WHERE username=?", (_password(b["password"]), name))
         # ostatne prihlasenia zrusit; vlastne aktualne nechat

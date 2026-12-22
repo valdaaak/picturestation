@@ -97,6 +97,9 @@ const I18N_SK = {
   "Nothing to show.": "Nič na zobrazenie.",
   "Sign in": "Prihlásiť",
   "My photos": "Moje fotky",
+  "Adding users with a password is not allowed for you. Share albums with Synology users or by a link.":
+    "Pridávať používateľov s heslom ti nie je povolené. Albumy sprístupni používateľom Synology alebo odkazom.",
+  "may add users with a password in their personal gallery": "smie pridávať používateľov s heslom vo svojej osobnej galérii",
   "Shared photos": "Spoločné fotky",
   "Signing in\u2026": "Prihlasujem\u2026",
   "Nothing found.": "Nič sa nenašlo.",

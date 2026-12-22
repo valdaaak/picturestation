@@ -152,7 +152,22 @@ check("and zuza gets no link to it", not info(cz).get("my_gallery"), info(cz))
 g = galleries.by_name("eva")
 tok = config.use(g)
 try:
+    check("by default eva may not add users", adminmod.state(None, {})["can_add_users"] is False)
+    try:
+        adminmod.user_create(None, {"username": "babka", "password": "babkine-heslo"})
+        check("adding a user without the right is refused", False)
+    except adminmod.AdminError:
+        check("adding a user without the right is refused", store.get_user("babka") is None)
+finally:
+    config.reset(tok)
+adminmod.user_update(None, {"username": "eva", "personal_users": True})  # the NAS admin allows it (main gallery)
+tok = config.use(g)
+try:
+    check("then she may", adminmod.state(None, {})["can_add_users"] is True)
     adminmod.user_create(None, {"username": "babka", "password": "babkine-heslo"})
+    # her own gallery cannot give itself the right: it is read from the main gallery only
+    adminmod.user_update(None, {"username": "eva", "personal_users": False})
+    check("the right is not changed from inside her gallery", galleries.may_add_users())
 finally:
     config.reset(tok)
 before = SEEN["login"]

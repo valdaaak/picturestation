@@ -260,7 +260,9 @@ const Admin = (() => {
       h("input", { name: "note", placeholder: t("Note") }),
       h("label", { class: "chk" }, h("input", { type: "checkbox", name: "admin" }), "admin"),
       h("button", { class: "primary", type: "submit" }, t("Add")));
-    wrap.append(form);
+    // personal gallery whose owner the NAS administrator has not allowed own users
+    wrap.append(st.can_add_users ? form : h("p", { class: "muted" },
+      t("Adding users with a password is not allowed for you. Share albums with Synology users or by a link.")));
     for (const u of st.users) {
       const flags = [u.admin && h("span", { class: "tag acc" }, "admin"), u.disabled && h("span", { class: "tag bad" }, t("disabled"))];
       const card = h("section", { class: "card" + (u.disabled ? " off" : "") },
@@ -286,6 +288,8 @@ const Admin = (() => {
         placeholder: t("leave empty = no change"), autocomplete: "new-password" })),
       h("label", { class: "chk" }, h("input", { type: "checkbox", name: "admin", checked: u.admin }), t("admin (sees everything and can change settings)")),
       h("label", { class: "chk" }, h("input", { type: "checkbox", name: "disabled", checked: u.disabled }), t("disabled")),
+      st.homes && st.is_main && u.dsm ? h("label", { class: "chk" }, h("input", { type: "checkbox", name: "personal_users",
+        checked: u.personal_users }), t("may add users with a password in their personal gallery")) : null,
       st.groups.length ? h("fieldset", null, h("legend", null, t("Groups")), groups) : null,
       h("div", { class: "row" },
         h("button", { type: "button", class: "link danger", onclick: async () => {
@@ -305,6 +309,7 @@ const Admin = (() => {
       const fd = new FormData(f);
       const body = { username: u.username, note: fd.get("note"), admin: fd.get("admin") === "on",
         disabled: fd.get("disabled") === "on", groups: fd.getAll("g") };
+      if (st.homes && st.is_main && u.dsm) body.personal_users = fd.get("personal_users") === "on";
       if (fd.get("password")) body.password = fd.get("password");
       if (await act("user_update", body, t("Saved."))) dlg.close();
     });

@@ -321,6 +321,20 @@ def ensure_personal(username: str) -> str:
     return "/~" + name + "/"
 
 
+def may_add_users() -> bool:
+    """May the current gallery get users of its own (name and password)? Always, except in a personal gallery
+    whose owner the NAS administrator has not allowed it (main gallery, Settings > Users)."""
+    g = config.current()
+    if g.is_main:
+        return True
+    row = store.main_db().execute("SELECT owner FROM galleries WHERE name=?", (g.name,)).fetchone()
+    if row is None or not row["owner"]:
+        return True
+    u = store.main_db().execute("SELECT personal_users FROM users WHERE username=? COLLATE NOCASE AND dsm=1",
+                                (row["owner"],)).fetchone()
+    return bool(u and u["personal_users"])
+
+
 def personal_for(username: str) -> str:
     """Path of the account's personal gallery, or ""."""
     name = personal_name(username)
