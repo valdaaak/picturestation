@@ -23,6 +23,8 @@ case "$PHOTO_SHARE" in
     # Docker may have made an empty folder here when it created the container: replace it with the link
     [ -L "$ETC/photos" ] || rmdir "$ETC/photos" 2>/dev/null
     ln -sfn "/var/packages/$SYNOPKG_PKGNAME/shares/$PHOTO_SHARE" "$ETC/photos"
+    # the name is checked above and the log is in etc, out of the container's reach
+    echo "postinst: $(date '+%F %T') photo share '$PHOTO_SHARE' (${SYNOPKG_PKG_STATUS:-?})" >> "$LOG"
     ;;
 esac
 
