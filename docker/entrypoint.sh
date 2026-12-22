@@ -72,7 +72,8 @@ if [ "${PICTURESTATION_SETUP:-}" = wizard ] && [ "$HAS_USERS" = 0 ]; then
 fi
 
 # first administrator: PICTURESTATION_ADMIN_PASSWORD, otherwise a random password printed once.
-if [ "${PICTURESTATION_SETUP:-}" != wizard ] && [ "$HAS_USERS" = 0 ]; then
+# Not with DSM accounts (Synology package): DSM's administrators administer the gallery.
+if [ "${PICTURESTATION_SETUP:-}" != wizard ] && [ "${PICTURESTATION_AUTH:-}" != dsm ] && [ "$HAS_USERS" = 0 ]; then
   NAME=${PICTURESTATION_ADMIN_USER:-admin}
   PW=${PICTURESTATION_ADMIN_PASSWORD:-}
   if [ -z "$PW" ]; then

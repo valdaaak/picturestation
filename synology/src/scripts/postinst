@@ -52,13 +52,16 @@ ENV="$SYNOPKG_PKGDEST/compose/.env"
   echo "PUID=$(id -u)"
   echo "PGID=$(id -g)"
 } > "$ENV"
-if [ -n "${wizard_admin:-}" ] && [ -n "${wizard_password:-}" ]; then
+# the gallery's name (and, from older builds' wizards, an administrator) for the container's next start
+if [ -n "${wizard_title:-}" ] || { [ -n "${wizard_admin:-}" ] && [ -n "${wizard_password:-}" ]; }; then
   umask 077
   rm -rf "$VAR/initial-admin"  # never write through something the container left there
   mkdir "$VAR/initial-admin"
-  printf '%s\n' "$wizard_admin" > "$VAR/initial-admin/username"
-  printf '%s\n' "$wizard_password" > "$VAR/initial-admin/password"
+  if [ -n "${wizard_admin:-}" ] && [ -n "${wizard_password:-}" ]; then
+    printf '%s\n' "$wizard_admin" > "$VAR/initial-admin/username"
+    printf '%s\n' "$wizard_password" > "$VAR/initial-admin/password"
+  fi
   printf '%s\n' "${wizard_title:-}" > "$VAR/initial-admin/title"
-  echo "postinst: administrator from the install wizard saved for the first start" >> "$LOG"
+  echo "postinst: answers of the install wizard saved for the first start" >> "$LOG"
 fi
 exit 0

@@ -231,8 +231,9 @@ const Admin = (() => {
     const tabs = [["users", t("Users")], ["groups", t("Groups")], ["guest", t("Without signing in")],
       ["shares", t("Shares")], ["best", st.best_pending ? t("Best Foto ({n})", { n: st.best_pending }) : t("Best Foto")],
       ["tv", t("TV")], ["moves", t("Moves")], ["general", t("General")]];
-    if (st.is_main) tabs.push(["galleries", t("Galleries")]);
-    if (tab === "galleries" && !st.is_main) tab = "users";
+    // the Synology package makes the galleries itself (personal galleries over the users' Photos folders)
+    if (st.is_main && !st.homes) tabs.push(["galleries", t("Galleries")]);
+    if (tab === "galleries" && (!st.is_main || st.homes)) tab = "users";
     const nav = h("nav", { class: "adm-tabs" }, tabs.map(([k, label]) =>
       h("button", { type: "button", class: k === tab ? "on" : "", onclick: () => { tab = k; draw(); } }, label)));
     const body = { users: drawUsers, groups: drawGroups, guest: drawGuest, general: drawGeneral,

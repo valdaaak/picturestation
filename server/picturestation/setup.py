@@ -136,6 +136,11 @@ def init_from_dir(path: str) -> int:
             except OSError:
                 pass
         if not body.get("username"):
+            # the package's wizard asks only for the gallery's name (DSM's administrators manage it)
+            title = (body.get("title") or "").strip()[:100]
+            if title:
+                store.set_setting("title", title)
+                print(f"install wizard: gallery name {title!r}")
             return 0
         try:
             if _has_users():

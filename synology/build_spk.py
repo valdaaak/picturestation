@@ -59,12 +59,12 @@ def png(size):
 # variables; DSM has no Slovak, so English (default) and Czech.
 WIZARD_TEXT = {
     "enu": {
-        "step": "Gallery administrator",
-        "intro": "Picturestation has its own users, separate from DSM. Create the administrator of the gallery: "
-                 "with this name and password you sign in to the gallery to manage users, albums and settings.",
-        "title": "Gallery name", "admin": "Administrator name", "password": "Password",
-        "password2": "Password again", "short": "At least 8 characters.",
-        "badname": "Use letters, digits, dot, dash or underscore.", "mismatch": "The passwords do not match.",
+        "step": "Gallery",
+        "intro": "You sign in to the gallery with your Synology account. DSM administrators manage it. "
+                 "Other users may use it once you allow it: Control Panel > User > (user) > Applications > "
+                 "Picturestation. Every allowed user with a folder Photos in their home folder also gets a "
+                 "personal gallery; this needs the user home service (Control Panel > User > Advanced).",
+        "title": "Gallery name",
         "default_title": "Photos",
         "photos_step": "Photos",
         "photos_intro": "Picturestation shows the photos from one shared folder and only reads it: it never changes, "
@@ -79,12 +79,12 @@ WIZARD_TEXT = {
         "uninstall_delete": "Delete the gallery's data too",
     },
     "csy": {
-        "step": "Správce galerie",
-        "intro": "Picturestation má vlastní uživatele, oddělené od DSM. Vytvořte správce galerie: tímto jménem "
-                 "a heslem se do galerie přihlásíte a budete spravovat uživatele, alba a nastavení.",
-        "title": "Název galerie", "admin": "Jméno správce", "password": "Heslo",
-        "password2": "Heslo znovu", "short": "Alespoň 8 znaků.",
-        "badname": "Použijte písmena, číslice, tečku, pomlčku nebo podtržítko.", "mismatch": "Hesla se neshodují.",
+        "step": "Galerie",
+        "intro": "Do galerie se přihlašujete svým účtem Synology. Spravují ji správci DSM. Ostatní uživatelé ji "
+                 "mohou používat, až jim to povolíte: Ovládací panel > Uživatel > (uživatel) > Aplikace > "
+                 "Picturestation. Každý povolený uživatel se složkou Photos ve své domovské složce dostane také "
+                 "osobní galerii; k tomu je potřeba služba domovských složek (Ovládací panel > Uživatel > Pokročilé).",
+        "title": "Název galerie",
         "default_title": "Fotky",
         "photos_step": "Fotky",
         "photos_intro": "Picturestation zobrazuje fotky z jedné sdílené složky a pouze je čte: vaše fotky nikdy "
@@ -102,16 +102,6 @@ WIZARD_TEXT = {
 
 
 SHARE_RE = '/^[^\\\\/:*?"<>|.][^\\\\/:*?"<>|]*$/'
-
-
-def share_step(w, default, intro):
-    return {"step_title": w["photos_step"], "items": [
-        {"desc": intro},
-        {"type": "textfield", "subitems": [
-            {"key": "wizard_photo_share", "desc": w["share"], "defaultValue": default,
-             "validator": {"allowBlank": False, "maxLength": 32,
-                           "regex": {"expr": SHARE_RE, "errorText": w["badshare"]}}}]},
-    ]}
 
 
 def share_choice(w, intro):
@@ -135,12 +125,16 @@ INSTALL_SH = r"""#!/bin/sh
 CONF=/etc/samba/smb.share.conf
 L=''
 D=''
+DEF='@DEFAULTSHARE@'
+# an upgrade preselects the folder saved at install time (DSM does not remember wizard answers)
+S=$(head -c 64 "/var/packages/$SYNOPKG_PKGNAME/etc/photo-share" 2>/dev/null | tr -d '\r\n')
+[ -n "$S" ] && DEF=$S
 add() {
-  case "$1" in ''|homes|@*|'#'*|.*) return ;; esac
+  case "$1" in ''|homes|global|printers|print\$|@*|'#'*|.*) return ;; esac
   case "$1" in *[\\/:*?\"\<\>\|]*) return ;; esac
   case ",$L," in *",[\"$1\",\"$1\"],"*) return ;; esac
   L="$L${L:+,}[\"$1\",\"$1\"]"
-  [ "$1" = '@DEFAULTSHARE@' ] && D="$1"
+  [ "$1" = "$DEF" ] && D="$1"
 }
 if [ -r "$CONF" ]; then
   while IFS= read -r line; do
@@ -190,30 +184,19 @@ def install_script(default):
 
 
 def upgrade_script(default):
-    """upgrade_uifile.sh: the same field, filled with the folder saved at install time (DSM does not
-    remember wizard answers, and the data-share resource needs the name again)."""
-    steps = {lang: json.dumps([share_step(w, "@SHARE@", w["upgrade_intro"])], ensure_ascii=False)
-             for lang, w in WIZARD_TEXT.items()}
-    return f"""#!/bin/sh
-S=$(head -c 64 "/var/packages/$SYNOPKG_PKGNAME/etc/photo-share" 2>/dev/null | tr -d '\\r\\n')
-case "$S" in ''|*[\\\\/:*?\\"\\<\\>\\|]*) S='{default}' ;; esac
-case "$SYNOPKG_DSM_LANGUAGE" in
-  csy) J='{steps["csy"]}' ;;
-  *) J='{steps["enu"]}' ;;
-esac
-printf '%s\\n' "${{J%%@SHARE@*}}$S${{J#*@SHARE@}}" > "$SYNOPKG_TEMP_LOGFILE"
-exit 0
-"""
+    """upgrade_uifile.sh: the same list of shared folders, the one saved at install time chosen (the
+    data-share resource needs the name again on an upgrade)."""
+    return (INSTALL_SH.replace("@DEFAULTSHARE@", default)
+            .replace("@CSY@", json.dumps([share_choice(WIZARD_TEXT["csy"], WIZARD_TEXT["csy"]["upgrade_intro"])],
+                                         ensure_ascii=False))
+            .replace("@ENU@", json.dumps([share_choice(WIZARD_TEXT["enu"], WIZARD_TEXT["enu"]["upgrade_intro"])],
+                                         ensure_ascii=False)))
 
 
 def wizard(lang):
+    """Install wizard: the gallery's name, how users get in (DSM accounts), the shared folder with photos.
+    No administrator of its own: DSM's administrators manage the gallery."""
     w = WIZARD_TEXT[lang]
-    # compare with the first password field; if DSM's form API differs, let it through (never block the install)
-    # (the form lookup did not work on DSM 7.4; the DOM lookup is the fallback; preinst checks again anyway)
-    same = ("{try{var v=null,f=this.findParentByType&&this.findParentByType('form');"
-            "var o=f&&f.getForm().findField('wizard_password');if(o){v=o.getValue();}"
-            "if(v===null){var e=document.getElementsByName('wizard_password');if(e&&e.length){v=e[0].value;}}"
-            "if(v!==null&&v!==arguments[0]){return '" + w["mismatch"] + "';}}catch(e){}return true;}")
     return [{
         "step_title": w["step"],
         "items": [
@@ -221,15 +204,6 @@ def wizard(lang):
             {"type": "textfield", "subitems": [
                 {"key": "wizard_title", "desc": w["title"], "defaultValue": w["default_title"],
                  "validator": {"allowBlank": True, "maxLength": 100}},
-                {"key": "wizard_admin", "desc": w["admin"], "defaultValue": "admin",
-                 "validator": {"allowBlank": False, "maxLength": 64,
-                               "regex": {"expr": "/^[A-Za-z0-9._-]+$/", "errorText": w["badname"]}}},
-            ]},
-            {"type": "password", "subitems": [
-                {"key": "wizard_password", "desc": w["password"],
-                 "validator": {"allowBlank": False, "minLength": 8, "minLengthText": w["short"]}},
-                {"key": "wizard_password2", "desc": w["password2"],
-                 "validator": {"allowBlank": False, "minLength": 8, "minLengthText": w["short"], "fn": same}},
             ]},
         ],
     }, share_choice(w, w["photos_intro"])]
