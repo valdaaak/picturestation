@@ -27,7 +27,9 @@ case "$PHOTO_SHARE" in
     echo "postinst: $(date '+%F %T') photo share '$PHOTO_SHARE' (${SYNOPKG_PKG_STATUS:-?})" >> "$LOG"
     # for the gallery's hint on an empty library ("add photos to the shared folder ..."); only shown, never
     # trusted: postinst reads the share from etc. var/photo-share is a leftover of older test builds.
-    printf '%s\n' "$PHOTO_SHARE" > "$VAR/photo-share-name"
+    # written in etc and renamed into place: a link planted in var from inside the container is replaced,
+    # never followed
+    printf '%s\n' "$PHOTO_SHARE" > "$ETC/photo-share-name.tmp" && mv -fT "$ETC/photo-share-name.tmp" "$VAR/photo-share-name"
     rm -f "$VAR/photo-share"
     ;;
 esac
