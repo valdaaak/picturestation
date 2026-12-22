@@ -50,22 +50,27 @@ def main():
             newest[info["package"]] = (info, icon, name)
     packages = []
     for pkg, (info, icon, name) in sorted(newest.items()):
-        icon_name = pkg + "-256.png"
+        icon_name, icon72 = pkg + "-256.png", pkg + "-72.png"
         with open(os.path.join(out, icon_name), "wb") as f:
             f.write(icon)
+        with tarfile.open(os.path.join(out, name)) as t:
+            with open(os.path.join(out, icon72), "wb") as f:
+                f.write(t.extractfile("PACKAGE_ICON.PNG").read())
         path = os.path.join(out, name)
         with open(path, "rb") as f:
             md5 = hashlib.md5(f.read()).hexdigest()
         packages.append({
             "package": pkg, "version": info["version"], "dname": info.get("displayname", pkg),
-            "desc": info.get("description", ""), "link": base + name, "thumbnail": [base + icon_name],
+            "desc": info.get("description", ""), "link": base + name, "thumbnail": [base + icon72, base + icon_name],
+            "thumbnail_retina": [base + icon_name, base + icon_name],
             "md5": md5, "size": os.path.getsize(path),
             # the install, upgrade and uninstall wizards must be shown, so no quick install
             "qinst": False, "qupgrade": False, "qstart": False,
             "deppkgs": info.get("install_dep_packages") or None, "conflictpkgs": None,
             "maintainer": info.get("maintainer", ""), "maintainer_url": info.get("maintainer_url", ""),
             "distributor": info.get("maintainer", ""), "distributor_url": info.get("maintainer_url", ""),
-            "changelog": "", "beta": False, "download_count": 0, "recent_download_count": 0, "snapshot": [],
+            "changelog": info["version"], "download_count": 0, "recent_download_count": 0, "snapshot": [],
+            "startable": "yes",
         })
         print(f"{pkg} {info['version']} -> {base + name}")
     with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as f:
