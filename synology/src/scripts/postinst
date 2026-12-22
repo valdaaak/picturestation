@@ -34,6 +34,19 @@ case "$PHOTO_SHARE" in
     ;;
 esac
 
+# 4. Users' home folders (DSM's "homes", for the personal galleries over homes/<user>/Photos): etc/homes links
+#    to them, read-only in the container like the photos. Without the user home service it is an empty folder.
+HOMES=$(readlink -f /var/services/homes 2>/dev/null)
+[ -L "$ETC/homes" ] || rmdir "$ETC/homes" 2>/dev/null
+if [ -n "$HOMES" ] && [ -d "$HOMES" ] && [ "$HOMES" != "/" ]; then
+  ln -sfn "$HOMES" "$ETC/homes"
+  echo "postinst: homes $HOMES" >> "$LOG"
+else
+  mkdir -p "$ETC/no-homes"
+  ln -sfn "$ETC/no-homes" "$ETC/homes"
+  echo "postinst: no user home service, personal galleries off" >> "$LOG"
+fi
+
 ENV="$SYNOPKG_PKGDEST/compose/.env"
 {
   echo "PUID=$(id -u)"

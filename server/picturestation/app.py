@@ -323,7 +323,15 @@ def _dsm_login(user: str, pw: str, otp: str):
     """(user row, 0) or (None, error code) for a sign-in with a DSM account."""
     res, dsm_admin = dsm.login(user.strip(), pw, otp)
     if res == dsm.OK:
-        u = store.dsm_user(user.strip(), dsm_admin)
+        # DSM's administrators administer the main gallery; a personal gallery only its owner (and whom the
+        # owner makes one), as in Synology Photos' personal space
+        u = store.dsm_user(user.strip(), dsm_admin and config.current().is_main)
+        if u is not None:
+            from . import galleries
+            try:
+                galleries.ensure_personal(u["username"])
+            except Exception:
+                log.exception("personal gallery of %s", u["username"])
         return (u, 0) if u is not None else (None, E_LOGIN)
     if res == dsm.DENIED and store.valid_name(user.strip()):
         store.dsm_revoke(user.strip())
@@ -358,18 +366,19 @@ def api_auth(ctx: Ctx):
     if m in ("login", "photo_login"):
         ip = _client_ip(ctx.req)
         now = time.time()
+        user = ctx.p.get("username", "")
+        # with DSM accounts the gallery's own users (made in Settings) still sign in with their own password
+        use_dsm = dsm.ENABLED and not store.is_local_user(user)
         with _fails_lock:
             n, since = _fails.get(ip, (0, now))
             if now - since > FAIL_WINDOW:
                 n, since = 0, now
             # with DSM accounts one visitor may use only part of the budget that protects DSM (dsm.FAIL_CAP)
-            use_dsm = dsm.ENABLED and config.current().is_main
             pending = _dsm_pending.get(ip, 0) if use_dsm else 0
             if n + pending >= (DSM_VISITOR_FAILS if use_dsm else MAX_FAILS):
                 return err(E_LOGIN_MAX)
             if use_dsm:
                 _dsm_pending[ip] = pending + 1
-        user = ctx.p.get("username", "")
         if use_dsm:
             u, code = None, E_LOGIN
             try:
@@ -435,8 +444,20 @@ def api_info(ctx: Ctx):
                         "geo_tag": geo.available(), "desc_tag": True},
         "paging_item_count": 120, "show_album_hit": False, "show_lightbox_information": True,
         "photo_share": _photo_share_name() if ctx.perm.admin else "",
-        "dsm_login": dsm.ENABLED and config.current().is_main,
+        "dsm_login": dsm.ENABLED,
+        **_gallery_links(ctx),
     })
+
+
+def _gallery_links(ctx: Ctx) -> dict:
+    """Links between the shared library and the signed-in user's personal gallery (Synology package)."""
+    if not config.HOMES:
+        return {}
+    from . import galleries
+    g = config.current()
+    if g.is_main:
+        return {"my_gallery": "/api/my-gallery" if ctx.username and galleries.personal_for(ctx.username) else ""}
+    return {"main_gallery": "/" if g.prefix else ""}
 
 
 def _photo_share_name() -> str:
@@ -1196,6 +1217,32 @@ async def lifespan(_app):
     yield
 
 
+def my_gallery(req: Request):
+    """From the shared photos to the signed-in DSM account's personal gallery, signed in there too, so that
+    it does not ask for the password (and the 2-step code) again."""
+    from . import galleries
+    if not config.HOMES or not config.current().is_main:
+        return Response("Not found", status_code=404, media_type="text/plain")
+    user = store.session_user(store.request_sid(req))
+    row = store.get_user(user) if user else None
+    if row is None or not row["dsm"] or row["disabled"]:
+        return RedirectResponse("/", status_code=302)
+    path = galleries.ensure_personal(row["username"])
+    g = galleries.by_name(galleries.personal_name(row["username"]), path.rstrip("/")) if path else None
+    if g is None:
+        return RedirectResponse("/", status_code=302)
+    resp = RedirectResponse(path, status_code=302)
+    tok = config.use(g)
+    try:
+        if store.session_user(store.request_sid(req)) is None:
+            u = store.dsm_user(row["username"], False)
+            if u is not None:  # None: the gallery has its own user of this name, who signs in there
+                store.set_session_cookie(resp, req, store.new_session(u["username"]))
+    finally:
+        config.reset(tok)
+    return resp
+
+
 _routes = Starlette(routes=[
     Route("/photo/webapi/{script}", webapi, methods=["GET", "POST", "HEAD", "OPTIONS"]),
     Route("/", index_page),
@@ -1204,6 +1251,7 @@ _routes = Starlette(routes=[
     Route("/photo/", photo_redirect),
     Route("/s/{token}", share_redirect),
     Route("/api/share/{token}", share_api),
+    Route("/api/my-gallery", my_gallery),
     Route("/api/tv/{op}", pairing.tv_api, methods=["POST", "OPTIONS"]),  # LG TV app pairing
     *admin.routes,
     *setup.routes,  # first start: the owner creates the administrator (Synology package)

@@ -253,6 +253,9 @@ def db() -> sqlite3.Connection:
         if "dsm" not in ucols:
             # 1 = a DSM account (sign-in with DSM accounts); 0 = the gallery's own user
             con.execute("ALTER TABLE users ADD COLUMN dsm INTEGER NOT NULL DEFAULT 0")
+        if "owner" not in {r[1] for r in con.execute("PRAGMA table_info(galleries)")}:
+            # the DSM account whose home folder the gallery shows ('' = a gallery made in Settings)
+            con.execute("ALTER TABLE galleries ADD COLUMN owner TEXT NOT NULL DEFAULT ''")
         pcols = {r[1] for r in con.execute("PRAGMA table_info(people)")}
         for col in ("face_key", "cover_path"):
             if col not in pcols:
@@ -337,6 +340,13 @@ def get_user(username: str):
     return db().execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
 
 
+def is_local_user(name: str) -> bool:
+    """The gallery has its own user of this name (not a DSM account): signs in with the gallery's password,
+    DSM is not asked. Such a user exists only in this gallery."""
+    return db().execute("SELECT 1 FROM users WHERE username=? COLLATE NOCASE AND dsm=0",
+                        ((name or "").strip(),)).fetchone() is not None
+
+
 def dsm_user(name: str, dsm_admin: bool):
     """The gallery user for a DSM account DSM has just accepted: created on the first sign-in, an
     administrator while it is one in DSM. An administrator right that came from DSM goes when DSM withdraws
@@ -354,12 +364,9 @@ def dsm_user(name: str, dsm_admin: bool):
     if u["disabled"]:
         return None
     if not u["dsm"]:
-        # a gallery user of the same name (e.g. the install wizard's administrator) is not this DSM account:
-        # it becomes the DSM account, keeping albums and groups but not its administrator right
-        d.execute("UPDATE users SET dsm=1, admin=?, dsm_admin=?, pw_hash=? WHERE username=?",
-                  (int(dsm_admin), int(dsm_admin), hash_pw(secrets.token_urlsafe(24)), u["username"]))
-        d.execute("DELETE FROM sessions WHERE username=?", (u["username"],))
-        return get_user(u["username"])
+        # the gallery's own user of this name signs in with its own password (is_local_user), never as this
+        # DSM account
+        return None
     if dsm_admin and not u["admin"]:
         d.execute("UPDATE users SET admin=1, dsm_admin=1 WHERE username=?", (u["username"],))
     elif not dsm_admin and u["dsm_admin"]:

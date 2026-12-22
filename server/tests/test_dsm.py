@@ -156,11 +156,13 @@ check("DSM withdrew admin: gallery admin right gone", store.get_user("boss")["ad
 chk = cb.post(W + "auth.php", data=dict(api="SYNO.PhotoStation.Auth", method="checkauth", version="1")).json()
 check("and boss's other sign-ins ended", chk["data"]["username"] == "", chk)
 
+before = SEEN["login"]
 r = login(client("192.168.1.60"), "admin", "dsm-admin-heslo")
 u = store.get_user("admin")
-check("DSM 'admin' takes over the local 'admin' row", r.get("success") and u["dsm"] == 1, r)
-check("but not its administrator right (not admin in DSM)", u["admin"] == 0, dict(u))
-check("the old local password is gone", not store.check_pw("lokalne-heslo", u["pw_hash"]))
+check("the gallery's own user 'admin' is not taken over by the DSM account", code(r) == 407 and u["dsm"] == 0, r)
+check("and DSM was not asked for it", SEEN["login"] == before, SEEN["login"] - before)
+r = login(client("192.168.1.61"), "admin", "lokalne-heslo")
+check("the gallery's own user signs in with its own password", r.get("success") and r["data"]["is_admin"], r)
 
 # saving a user's form with the admin box unchanged keeps the right DSM's
 from picturestation import admin as adminmod, setup as setupmod  # noqa: E402
@@ -186,9 +188,8 @@ check("wrong password: 407", code(r) == 407, r)
 ACCOUNTS["boss"] = ("bossovo-heslo", True, False, "")
 setupmod._reset_admin({"username": "boss", "password": "wizard-heslo"})
 check("reset makes boss a local admin", store.get_user("boss")["dsm"] == 0 and store.get_user("boss")["admin"] == 1)
-login(client("192.168.1.74"), "boss", "bossovo-heslo")
-u = store.get_user("boss")
-check("next DSM sign-in: not admin in DSM, not admin here", u["dsm"] == 1 and u["admin"] == 0, dict(u))
+r = login(client("192.168.1.74"), "boss", "wizard-heslo")
+check("then boss signs in with the wizard's password, not DSM's", r.get("success") and r["data"]["is_admin"], r)
 
 # parallel wrong passwords from ONE visitor: no more than DSM_VISITOR_FAILS reach DSM
 appmod._fails.clear()

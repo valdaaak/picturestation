@@ -15,6 +15,8 @@ services:
     volumes:
       # the owner's shared folder with photos, read-only (DSM gives the package user read access to it)
       - /var/packages/@PKG@/etc/photos:/photos:ro
+      # users' home folders, read-only: a personal gallery over each user's Photos folder (etc/homes from postinst)
+      - /var/packages/@PKG@/etc/homes:/homes:ro
       # database, thumbnails and the install wizard answers: the package's private folder, not visible in File Station
       - /var/packages/@PKG@/var:/data
     environment:
@@ -26,3 +28,6 @@ services:
       # sign in with DSM accounts; who may use the app: Control Panel > User > Applications
       PICTURESTATION_AUTH: dsm
       PICTURESTATION_DSM_APP: SYNO.SDS._ThirdParty.App.@PKG@
+      # personal galleries /~user over homes/<user>/Photos, as Synology Photos' personal space
+      PICTURESTATION_HOMES: /homes
+      PICTURESTATION_GALLERY_ROOTS: /homes

@@ -1133,6 +1133,11 @@ async function loadInfo() {
     S.hideSearch = !!info.hide_search;
     S.photoShare = info.photo_share || "";
     $("dsmHint").hidden = !info.dsm_login;
+    // Synology package: the signed-in user's personal gallery, and the way back to the shared photos
+    const gl = $("galleryLink");
+    gl.hidden = !(info.my_gallery || info.main_gallery);
+    if (info.my_gallery) { gl.textContent = t("My photos"); gl.href = info.my_gallery; }
+    else if (info.main_gallery) { gl.textContent = t("Shared photos"); gl.href = info.main_gallery; }
     $("brand").textContent = S.title;
     document.title = S.title;
     document.querySelector('.tabs a[data-tab="timeline"]').hidden = !!info.disable_timeline;

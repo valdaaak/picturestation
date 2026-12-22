@@ -218,6 +218,67 @@ def _in_gallery(name):
     return _gallery(dict(row))
 
 
+# ---------------- personal galleries (Synology package) ----------------
+def _home_photos(username: str) -> str:
+    """homes/<user>/Photos of this account, resolved; '' when there is none or it leads out of the home."""
+    if not config.HOMES or not store.valid_name(username):
+        return ""
+    for home_name in dict.fromkeys((username, username.lower())):
+        home = os.path.join(config.HOMES, home_name)
+        root = os.path.join(home, "Photos")
+        if not root_available(root):
+            continue
+        real, real_home = os.path.realpath(root), os.path.realpath(home)
+        if real.startswith(real_home + os.sep) and os.access(real, os.R_OK | os.X_OK):
+            return real
+    return ""
+
+
+def personal_name(username: str) -> str:
+    n = (username or "").strip().lower()
+    return n if NAME_RE.match(n) else ""
+
+
+def ensure_personal(username: str) -> str:
+    """The personal gallery of a DSM account that has just signed in: created over homes/<user>/Photos the
+    first time, with the account as its administrator. Returns its path ("/~name/") or ""."""
+    name = personal_name(username)
+    if not name or not config.HOMES:
+        return ""
+    row = store.main_db().execute("SELECT * FROM galleries WHERE name=?", (name,)).fetchone()
+    if row is not None:
+        # a gallery of this name made in Settings is not taken over
+        return "/~" + name + "/" if row["owner"].lower() == username.lower() and row["enabled"] else ""
+    root = _home_photos(username)
+    if not root:
+        return ""
+    try:
+        store.main_db().execute(
+            "INSERT INTO galleries(name, title, root, hostnames, enabled, created, owner) VALUES (?,?,?,'',1,?,?)",
+            (name, username, root, int(time.time()), username))
+    except Exception:  # signed in twice at once: the other request made it
+        return personal_for(username)
+    invalidate()
+    tok = config.use(_gallery(dict(store.main_db().execute("SELECT * FROM galleries WHERE name=?",
+                                                            (name,)).fetchone())))
+    try:
+        # the owner is the gallery's administrator by the gallery's own right, not DSM's
+        store.db().execute("INSERT OR IGNORE INTO users(username, pw_hash, admin, note, dsm_admin, dsm) "
+                           "VALUES (?,?,1,?,0,1)", (username, store.hash_pw(os.urandom(24).hex()), "owner"))
+    finally:
+        config.reset(tok)
+    return "/~" + name + "/"
+
+
+def personal_for(username: str) -> str:
+    """Path of the account's personal gallery, or ""."""
+    name = personal_name(username)
+    row = _rows()[0].get(name) if name else None
+    if row and row["enabled"] and row["owner"].lower() == (username or "").lower():
+        return "/~" + name + "/"
+    return ""
+
+
 def set_admin(name, user, pw):
     """Adds an administrator to the gallery, or sets a new password for an existing one."""
     user = (user or "").strip()
