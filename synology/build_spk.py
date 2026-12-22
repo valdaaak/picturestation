@@ -84,9 +84,9 @@ WIZARD_TEXT = {
         "default_title": "Photos",
         "photos_step": "Photos",
         "photos_intro": "Picturestation shows the photos from one shared folder and only reads it: it never changes, "
-                        "moves or deletes your photos. Enter the name of the shared folder, as in File Station. "
+                        "moves or deletes your photos. Choose the shared folder from the list. "
                         "While it is empty, the gallery shows demo photos.",
-        "share": "Shared folder with photos", "badshare": "Enter the name of a shared folder, without slashes.",
+        "share": "Shared folder with photos", "badshare": "Choose a shared folder, or type its name without slashes.",
         "upgrade_intro": "The gallery keeps showing the photos from this shared folder.",
     },
     "csy": {
@@ -99,9 +99,9 @@ WIZARD_TEXT = {
         "default_title": "Fotky",
         "photos_step": "Fotky",
         "photos_intro": "Picturestation zobrazuje fotky z jedné sdílené složky a pouze je čte: vaše fotky nikdy "
-                        "nemění, nepřesouvá ani nemaže. Zadejte název sdílené složky tak, jak je ve File Station. "
+                        "nemění, nepřesouvá ani nemaže. Vyberte sdílenou složku ze seznamu. "
                         "Dokud je prázdná, galerie ukazuje ukázkové fotky.",
-        "share": "Sdílená složka s fotkami", "badshare": "Zadejte název sdílené složky, bez lomítek.",
+        "share": "Sdílená složka s fotkami", "badshare": "Vyberte sdílenou složku, nebo zadejte její název bez lomítek.",
         "upgrade_intro": "Galerie bude dál zobrazovat fotky z této sdílené složky.",
     },
 }
@@ -118,6 +118,58 @@ def share_step(w, default, intro):
              "validator": {"allowBlank": False, "maxLength": 32,
                            "regex": {"expr": SHARE_RE, "errorText": w["badshare"]}}}]},
     ]}
+
+
+def share_choice(w, intro):
+    """Install step: a list of the NAS's shared folders, filled in by install_uifile.sh (@LIST@, @DEFAULT@)."""
+    return {"step_title": w["photos_step"], "items": [
+        {"desc": intro},
+        {"type": "combobox", "subitems": [
+            {"key": "wizard_photo_share", "desc": w["share"], "defaultValue": "@DEFAULT@",
+             "editable": True, "mode": "local", "displayField": "display", "valueField": "value",
+             "store": {"xtype": "arraystore", "fields": ["display", "value"], "data": "@LIST@"},
+             "validator": {"allowBlank": False, "maxLength": 32,
+                           "regex": {"expr": SHARE_RE, "errorText": w["badshare"]}}}]},
+    ]}
+
+
+INSTALL_SH = r"""#!/bin/sh
+# Generates the install wizard with the shared folders of this NAS to choose from. A shared folder is a
+# folder at the top of a volume; DSM's own folders there start with @ or #.
+L=''
+D=''
+for d in /volume[0-9]*/*/; do
+  [ -d "$d" ] || continue
+  n=${d%/}
+  n=${n##*/}
+  case "$n" in @*|'#'*|.*|lost+found) continue ;; esac
+  case "$n" in *[\\/:*?\"\<\>\|]*) continue ;; esac
+  case ",$L," in *",[\"$n\",\"$n\"],"*) continue ;; esac
+  L="$L${L:+,}[\"$n\",\"$n\"]"
+  [ "$n" = '@DEFAULTSHARE@' ] && D="$n"
+done
+case "$SYNOPKG_DSM_LANGUAGE" in
+  csy) J=$(cat <<'JSON'
+@CSY@
+JSON
+) ;;
+  *) J=$(cat <<'JSON'
+@ENU@
+JSON
+) ;;
+esac
+J="${J%%\"@LIST@\"*}[$L]${J#*\"@LIST@\"}"
+J="${J%%@DEFAULT@*}$D${J#*@DEFAULT@}"
+printf '%s\n' "$J" > "$SYNOPKG_TEMP_LOGFILE"
+exit 0
+"""
+
+
+def install_script(default):
+    """install_uifile.sh: the install wizard, generated on the NAS with its shared folders."""
+    return (INSTALL_SH.replace("@DEFAULTSHARE@", default)
+            .replace("@CSY@", json.dumps(wizard("csy"), ensure_ascii=False))
+            .replace("@ENU@", json.dumps(wizard("enu"), ensure_ascii=False)))
 
 
 def upgrade_script(default):
@@ -137,7 +189,7 @@ exit 0
 """
 
 
-def wizard(lang, default_share):
+def wizard(lang):
     w = WIZARD_TEXT[lang]
     # compare with the first password field; if DSM's form API differs, let it through (never block the install)
     # (the form lookup did not work on DSM 7.4; the DOM lookup is the fallback; preinst checks again anyway)
@@ -163,7 +215,7 @@ def wizard(lang, default_share):
                  "validator": {"allowBlank": False, "minLength": 8, "minLengthText": w["short"], "fn": same}},
             ]},
         ],
-    }, share_step(w, default_share, w["photos_intro"])]
+    }, share_choice(w, w["photos_intro"])]
 
 
 def build(a):
@@ -241,8 +293,7 @@ def build(a):
         add(t, "conf/privilege", text(json.dumps(privilege, indent=2) + "\n"))
         add(t, "conf/resource", text(json.dumps(resource, indent=2) + "\n"))
         add_dir(t, "WIZARD_UIFILES")
-        add(t, "WIZARD_UIFILES/install_uifile", text(json.dumps(wizard("enu", share), ensure_ascii=False, indent=2) + "\n"))
-        add(t, "WIZARD_UIFILES/install_uifile_csy", text(json.dumps(wizard("csy", share), ensure_ascii=False, indent=2) + "\n"))
+        add(t, "WIZARD_UIFILES/install_uifile.sh", text(install_script(share)), 0o755)
         add(t, "WIZARD_UIFILES/upgrade_uifile.sh", text(upgrade_script(share)), 0o755)
         add_dir(t, "scripts")
         scripts = {n: os.path.join(SRC, "scripts", n) for n in os.listdir(os.path.join(SRC, "scripts"))}
