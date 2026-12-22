@@ -2,7 +2,9 @@
 
 Versions follow [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH. Every release is a git tag `vX.Y.Z`. The Docker image carries the same version.
 
-## Unreleased
+## 1.0.0 – 2026-12-22
+
+First stable release: Picturestation as a Synology package (Package Center source https://picturestation.eu/spk/), signing in with Synology accounts and personal galleries.
 
 - Synology package: the install wizard no longer creates an administrator of the gallery's own. It asks for the gallery's name and the shared folder with photos and explains how users get in: with their Synology account, DSM administrators manage the gallery, others once allowed in Control Panel > User > Applications, and users with a Photos folder in their home get a personal gallery. The upgrade wizard offers the list of shared folders too, the saved one chosen. The Galleries tab is hidden (the package makes the galleries itself), and the container no longer creates an `admin` with a random password.
 - Personal galleries (Synology package, `PICTURESTATION_HOMES`): every DSM account that signs in and has a folder `Photos` in its home gets its own gallery `/~name` over it, like the personal space of Synology Photos. Its owner administers it: adds the gallery's own users (who need no DSM account), gives access to other DSM accounts and shares links. DSM administrators are not administrators of others' personal galleries. “My photos” in the header opens it without signing in again; “Shared photos” leads back. A gallery made in Settings is never taken over by an account of the same name.

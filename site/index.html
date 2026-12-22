@@ -136,12 +136,24 @@
       <p class="lead">Picturestation needs read access to your photo share. Pick where it should run.</p>
 
       <div class="tabs" role="tablist" aria-label="Where to install">
-        <button role="tab" id="t-pve" aria-controls="p-pve" aria-selected="true">Proxmox VE</button>
+        <button role="tab" id="t-syno" aria-controls="p-syno" aria-selected="true">Synology (Package Center)</button>
+        <button role="tab" id="t-pve" aria-controls="p-pve" aria-selected="false" tabindex="-1">Proxmox VE</button>
         <button role="tab" id="t-deb" aria-controls="p-deb" aria-selected="false" tabindex="-1">Debian 13</button>
         <button role="tab" id="t-dock" aria-controls="p-dock" aria-selected="false" tabindex="-1">Docker and Container Manager</button>
       </div>
 
-      <div class="panel" id="p-pve" role="tabpanel" aria-labelledby="t-pve" tabindex="0">
+      <div class="panel" id="p-syno" role="tabpanel" aria-labelledby="t-syno" tabindex="0">
+        <h3>Synology DSM 7.2 or newer</h3>
+        <ol class="steps">
+          <li><p>Install <strong>Container Manager</strong> from Package Center. In Package Center, Settings, General, set the trust level to <em>Any publisher</em>.</p></li>
+          <li><p>In Package Center, Settings, Package Sources, add this address:</p>
+            <div class="code"><pre>https://picturestation.eu/spk/</pre></div></li>
+          <li><p>Install <strong>Picturestation</strong> from the Community section. The wizard asks for the gallery's name and the shared folder with your photos; it only ever reads them.</p></li>
+          <li><p>Sign in with your Synology account. DSM administrators manage the gallery; allow it to other users in Control Panel, User, Applications. Anyone with a <code>Photos</code> folder in their home folder also gets a personal gallery.</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-pve" role="tabpanel" aria-labelledby="t-pve" tabindex="0" hidden>
         <h3>Proxmox VE</h3>
         <ol class="steps">
           <li><p>In DSM, share the <code>photo</code> folder over NFS, <strong>read only</strong>, with <em>Map all users to admin</em>.</p></li>

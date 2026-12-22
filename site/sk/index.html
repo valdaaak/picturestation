@@ -136,12 +136,24 @@
       <p class="lead">Picturestation potrebuje prístup na čítanie k zdieľanému priečinku s fotkami. Vyberte, kde má bežať.</p>
 
       <div class="tabs" role="tablist" aria-label="Kde inštalovať">
-        <button role="tab" id="t-pve" aria-controls="p-pve" aria-selected="true">Proxmox VE</button>
+        <button role="tab" id="t-syno" aria-controls="p-syno" aria-selected="true">Synology (Centrum balíkov)</button>
+        <button role="tab" id="t-pve" aria-controls="p-pve" aria-selected="false" tabindex="-1">Proxmox VE</button>
         <button role="tab" id="t-deb" aria-controls="p-deb" aria-selected="false" tabindex="-1">Debian 13</button>
         <button role="tab" id="t-dock" aria-controls="p-dock" aria-selected="false" tabindex="-1">Docker a Container Manager</button>
       </div>
 
-      <div class="panel" id="p-pve" role="tabpanel" aria-labelledby="t-pve" tabindex="0">
+      <div class="panel" id="p-syno" role="tabpanel" aria-labelledby="t-syno" tabindex="0">
+        <h3>Synology DSM 7.2 alebo novší</h3>
+        <ol class="steps">
+          <li><p>V Centre balíkov nainštalujte <strong>Container Manager</strong>. V Centre balíkov, v Nastaveniach, na karte Všeobecné nastavte úroveň dôvery na <em>Akýkoľvek vydavateľ</em>.</p></li>
+          <li><p>V Centre balíkov, v Nastaveniach, v Zdrojoch balíkov pridajte túto adresu:</p>
+            <div class="code"><pre>https://picturestation.eu/spk/</pre></div></li>
+          <li><p>Zo sekcie Komunita nainštalujte <strong>Picturestation</strong>. Sprievodca sa spýta na názov galérie a zdieľaný priečinok s fotkami; fotky galéria len číta.</p></li>
+          <li><p>Prihláste sa svojím účtom Synology. Galériu spravujú administrátori DSM, ostatným ju povolíte v Ovládacom paneli, Používateľ, Aplikácie. Kto má vo svojom domovskom priečinku priečinok <code>Photos</code>, dostane aj osobnú galériu.</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-pve" role="tabpanel" aria-labelledby="t-pve" tabindex="0" hidden>
         <h3>Proxmox VE</h3>
         <ol class="steps">
           <li><p>V DSM zdieľajte priečinok <code>photo</code> cez NFS, <strong>len na čítanie</strong>, s voľbou <em>Map all users to admin</em>.</p></li>

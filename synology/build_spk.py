@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build a Synology DSM 7.2.1+ package (.spk) that runs Picturestation in Container Manager.
 
-    python build_spk.py --name PicturestationTest --port 18080 --image ghcr.io/valdaaak/picturestation:0.5.3
+    python build_spk.py --name PicturestationTest --port 18080 --image ghcr.io/valdaaak/picturestation:1.0.0
 
 The package holds no Python: Container Manager pulls the image and runs the compose project
 (docker-project worker). The install wizard asks for the administrator and for the shared folder with the
@@ -300,9 +300,9 @@ if __name__ == "__main__":
     p.add_argument("--name", default="Picturestation")
     p.add_argument("--title", default=None)
     p.add_argument("--share", default="photo", help="shared folder with the photos offered in the install wizard")
-    p.add_argument("--port", type=int, default=18080)
+    p.add_argument("--port", type=int, default=8095)
     p.add_argument("--image", default="ghcr.io/valdaaak/picturestation:latest")
-    p.add_argument("--version", default="0.5.3-0001")
+    p.add_argument("--version", default="1.0.0-1")
     p.add_argument("--out", default=os.path.join(HERE, "dist"))
     a = p.parse_args()
     a.title = a.title or a.name
