@@ -308,6 +308,10 @@ The protocol that the DS photo app expects is described in [docs/protocol.md](do
 
 **Translations.** Web texts are in English in the code, with Slovak in `web/i18n.js`. Server messages are in `server/picturestation/i18n.py`. A new language needs a dictionary in each of these files and its code in the language checks there.
 
+## Support
+
+Picturestation is free. If it saves you time, you can [buy me a coffee](https://paypal.me/valdaaak).
+
 ## License
 
 [GPL-3.0-or-later](LICENSE).

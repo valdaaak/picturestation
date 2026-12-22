@@ -57,4 +57,10 @@ sh /opt/picturestation-src/install/install.sh --nfs 192.168.1.10:/volume1/photo
   - zálohovanie.
 - **Galéria má jazyk podľa prehliadača.** Prepnúť ho môžeš vpravo hore. Predvolený jazyk nastavíš v Nastaveniach, v časti Všeobecné.
 
+## Podpora
+
+Picturestation je zadarmo. Ak ti ušetrí čas, môžeš mi [poslať na kávu](https://paypal.me/valdaaak).
+
+## Licencia
+
 Licencia [GPL-3.0-or-later](LICENSE). Názvy miest pochádzajú z [GeoNames](https://www.geonames.org/) (CC BY 4.0).

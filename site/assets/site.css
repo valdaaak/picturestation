@@ -202,3 +202,8 @@ footer p { max-width: 70ch; margin: 0 0 .6em; }
 /* The tab already names the panel; the heading is for readers without JavaScript. */
 html:not(.no-js) .panel > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .shots figure.wide { margin-top: clamp(40px, 6vw, 72px); }
+
+/* Coffee: a quiet line at the end of the install section. */
+.coffee { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; color: var(--on-ink); max-width: var(--measure); }
+.coffee .btn { border-color: var(--amber); color: var(--amber); }
+.coffee .btn:hover { background: var(--amber); color: var(--ink); }
