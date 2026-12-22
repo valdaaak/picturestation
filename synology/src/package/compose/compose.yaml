@@ -1,6 +1,8 @@
 # Picturestation as a DSM package: Container Manager runs this project (docker-project worker).
 # @PKG@, @SHARE@, @PORT@ and @IMAGE@ are filled in by build_spk.py.
-# The photo folder is var/photos, a link that postinst points at the shared folder from the install wizard.
+# The photo folder is etc/photos, a link that postinst points at the shared folder from the install wizard.
+# It lives in the package's etc folder, which the container does not see: a link in /data could be
+# re-pointed from inside the container, and Docker (root) would mount whatever it names on the next start.
 # Container Manager creates the container before postinst runs and later only starts it, so the container
 # must not name the folder itself: Docker follows the link each time the container starts.
 services:
@@ -12,7 +14,7 @@ services:
       - "@PORT@:8080"
     volumes:
       # the owner's shared folder with photos, read-only (DSM gives the package user read access to it)
-      - /var/packages/@PKG@/var/photos:/photos:ro
+      - /var/packages/@PKG@/etc/photos:/photos:ro
       # database, thumbnails and the install wizard answers: the package's private folder, not visible in File Station
       - /var/packages/@PKG@/var:/data
       # demo photos shipped with the package, shown while the photo folder is empty
