@@ -68,6 +68,9 @@ p { margin: 0 0 1em; }
 .top nav { margin-left: auto; display: flex; gap: clamp(14px, 3vw, 28px); font: 400 1rem/1 var(--display); }
 .top nav a { text-decoration: none; color: var(--on-ink); padding-block: 6px; }
 .top nav a:hover { color: var(--paper); text-decoration: underline; }
+.top nav a.cup { display: inline-flex; align-items: center; gap: 7px; margin-block: -2px; padding: 6px 12px; border: 1px solid var(--amber); border-radius: 999px; color: var(--amber); }
+.top nav a.cup:hover { background: var(--amber); color: var(--ink); text-decoration: none; }
+.top nav a.cup svg { width: 16px; height: 16px; }
 
 /* ---------- Hero ---------- */
 .hero { background: var(--ink); color: var(--paper); padding-bottom: clamp(140px, 22vw, 280px); overflow: hidden; }
@@ -187,6 +190,8 @@ footer p { max-width: 70ch; margin: 0 0 .6em; }
 }
 @media (max-width: 640px) {
   .top nav a.opt { display: none; }
+  .top nav a.cup span { display: none; }
+  .top nav a.cup { padding: 6px 8px; }
   .flist { grid-template-columns: minmax(0, 1fr); }
   .clist { grid-template-columns: minmax(0, 1fr); }
   .sun { top: auto; bottom: clamp(72px, 18vw, 110px); right: 28px; width: 72px; }
@@ -207,3 +212,6 @@ html:not(.no-js) .panel > h3 { position: absolute; width: 1px; height: 1px; over
 .coffee { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; color: var(--on-ink); max-width: var(--measure); }
 .coffee .btn { border-color: var(--amber); color: var(--amber); }
 .coffee .btn:hover { background: var(--amber); color: var(--ink); }
+@media (max-width: 440px) {
+  .top nav a.opt2 { display: none; }
+}
