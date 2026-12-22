@@ -170,6 +170,57 @@ cz2 = client("10.0.0.6")
 r = login(cz2, "zuza", "zuzino", "/~eva")
 check("another DSM user is a plain user in eva's gallery", r.get("success") and not r["data"]["is_admin"], r)
 
+# a gallery made in Settings cannot be put over the homes, nor can the main admin add admins to eva's
+try:
+    galleries.check_root(os.path.join(HOMES, "eva", "Photos"))
+    check("a Settings gallery over homes is refused", False)
+except galleries.GalleryError:
+    check("a Settings gallery over homes is refused", True)
+try:
+    galleries.set_admin("eva", "spion", "spionove-heslo")
+    check("main admin cannot add an admin to a personal gallery", False)
+except galleries.GalleryError:
+    check("main admin cannot add an admin to a personal gallery", True)
+
+# DSM withdraws eva's app right: her sign-ins end in her personal gallery too
+ACCOUNTS["eva"] = ("evino", False, False)
+r = login(client("10.0.0.7"), "eva", "evino")
+check("eva refused when DSM withdraws the app (406)", code(r) == 406, r)
+check("and her sign-in in /~eva/ ended", whoami(ce, "/~eva")["username"] == "", whoami(ce, "/~eva"))
+ACCOUNTS["eva"] = ("evino", True, False)
+
+# the owner replaces Photos with a link to someone else's photos: the gallery stops
+ph = os.path.join(HOMES, "eva", "Photos")
+os.rename(ph, ph + "-old")
+try:
+    os.symlink(os.path.join(HOMES, "boss", "Photos"), ph, target_is_directory=True)
+    linked = True
+except OSError:
+    linked = False
+    print("SKIP symlink test (no symlink right on this system)")
+if linked:
+    galleries.invalidate()
+    r = ce.get("/~eva/")
+    check("eva's gallery after a link swap is unavailable", r.status_code == 404, r.status_code)
+    check("and gets no link", galleries.personal_for("eva") == "")
+    os.remove(ph)
+os.rename(ph + "-old", ph)
+galleries.invalidate()
+
+# deleted and made again: a fresh database, not the old one through a cached connection
+if os.name == "nt":
+    print("SKIP delete test (Windows cannot move a database file that is open)")
+else:
+    galleries.delete("eva")
+    login(client("10.0.0.8"), "eva", "evino")
+    g = galleries.by_name("eva")
+    tok = config.use(g)
+    try:
+        check("a gallery made again starts empty (no babka)",
+              store.get_user("babka") is None and store.get_user("eva")["admin"] == 1)
+    finally:
+        config.reset(tok)
+
 print("\nCHYB:", fails)
 srv.shutdown()
 sys.exit(1 if fails else 0)

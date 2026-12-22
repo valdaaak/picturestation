@@ -10,7 +10,11 @@ import shutil
 import threading
 import time
 
+import logging
+
 from . import config, store
+
+log = logging.getLogger("picturestation.galleries")
 
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 HOST_RE = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
@@ -55,8 +59,19 @@ def hostnames(text: str) -> list:
 
 
 def _gallery(row, prefix=""):
+    if row.get("owner") and not _personal_root_ok(row):
+        return None
     g = config.private(row["name"], row["root"], row["title"])
     return config.Gallery(g.name, g.root, g.data_dir, g.title, prefix) if prefix else g
+
+
+def _personal_root_ok(row) -> bool:
+    """The Photos folder of a personal gallery still is the folder it was made over, inside its owner's home
+    (the owner could replace it with a link to someone else's)."""
+    if not config.HOMES:
+        return False
+    real = os.path.realpath(row["root"])
+    return real == row["root"] and real.startswith(config.HOMES + os.sep)
 
 
 def by_name(name: str, prefix: str = ""):
@@ -73,7 +88,7 @@ def by_host(host: str):
 
 
 def all_enabled() -> list:
-    return [_gallery(r) for r in _rows()[0].values() if r["enabled"]]
+    return [g for g in (_gallery(r) for r in _rows()[0].values() if r["enabled"]) if g is not None]
 
 
 # ---------------- validation ----------------
@@ -86,6 +101,8 @@ def check_root(path: str) -> str:
         real = _probe(os.path.realpath, path)
     except Exception:
         raise GalleryError("The folder does not exist or cannot be read.")
+    if config.HOMES and (real == config.HOMES or real.startswith(config.HOMES + os.sep)):
+        raise GalleryError("The folder must be inside: {roots}.", roots=", ".join(config.GALLERY_ROOTS))
     if not any(real == r or real.startswith(r + os.sep) for r in config.GALLERY_ROOTS):
         raise GalleryError("The folder must be inside: {roots}.", roots=", ".join(config.GALLERY_ROOTS))
     if not root_available(real) or not os.access(real, os.R_OK | os.X_OK):
@@ -139,8 +156,10 @@ def root_available(path: str, timeout: float = 3.0) -> bool:
 def info(row) -> dict:
     root_ok = root_available(row["root"])
     files = None
+    g = _gallery(row)
+    root_ok = root_ok and g is not None
     if root_ok:
-        tok = config.use(_gallery(row))
+        tok = config.use(g)
         try:
             files = store.db().execute("SELECT COUNT(*) FROM meta").fetchone()[0]
             admins = [r["username"] for r in store.db().execute(
@@ -181,10 +200,17 @@ def create(name, title, root, hosts, admin_user, admin_pw):
     set_admin(name, admin_user, admin_pw)
 
 
+def _not_personal(row):
+    if row["owner"]:
+        raise GalleryError("A personal gallery is managed by its owner.")
+
+
 def update(name, title=None, root=None, hosts=None, enabled=None):
     row = store.main_db().execute("SELECT * FROM galleries WHERE name=?", (name,)).fetchone()
     if row is None:
         raise GalleryError("No such gallery.")
+    if root is not None:
+        _not_personal(row)
     sets, vals = [], []
     if title is not None:
         sets.append("title=?"); vals.append(title.strip()[:100] or name)
@@ -204,6 +230,7 @@ def delete(name):
     if store.main_db().execute("DELETE FROM galleries WHERE name=?", (name,)).rowcount == 0:
         raise GalleryError("No such gallery.")
     invalidate()
+    store.forget_connections()
     src = os.path.join(config.GALLERIES_DIR, name)
     if os.path.isdir(src):
         dst = os.path.join(config.GALLERIES_DIR, ".deleted", f"{name}-{time.strftime('%Y%m%d-%H%M%S')}")
@@ -215,7 +242,11 @@ def _in_gallery(name):
     row = store.main_db().execute("SELECT * FROM galleries WHERE name=?", (name,)).fetchone()
     if row is None:
         raise GalleryError("No such gallery.")
-    return _gallery(dict(row))
+    _not_personal(row)  # its administrators are its owner's business
+    g = _gallery(dict(row))
+    if g is None:
+        raise GalleryError("No such gallery.")
+    return g
 
 
 # ---------------- personal galleries (Synology package) ----------------
@@ -248,9 +279,12 @@ def ensure_personal(username: str) -> str:
     row = store.main_db().execute("SELECT * FROM galleries WHERE name=?", (name,)).fetchone()
     if row is not None:
         # a gallery of this name made in Settings is not taken over
-        return "/~" + name + "/" if row["owner"].lower() == username.lower() and row["enabled"] else ""
+        return personal_for(username)
     root = _home_photos(username)
     if not root:
+        return ""
+    if os.path.exists(os.path.join(config.GALLERIES_DIR, name)):
+        log.warning("personal gallery %s not made: data of a gallery of that name already exist", name)
         return ""
     try:
         store.main_db().execute(
@@ -259,8 +293,10 @@ def ensure_personal(username: str) -> str:
     except Exception:  # signed in twice at once: the other request made it
         return personal_for(username)
     invalidate()
-    tok = config.use(_gallery(dict(store.main_db().execute("SELECT * FROM galleries WHERE name=?",
-                                                            (name,)).fetchone())))
+    g = _gallery(dict(store.main_db().execute("SELECT * FROM galleries WHERE name=?", (name,)).fetchone()))
+    if g is None:
+        return ""
+    tok = config.use(g)
     try:
         # the owner is the gallery's administrator by the gallery's own right, not DSM's
         store.db().execute("INSERT OR IGNORE INTO users(username, pw_hash, admin, note, dsm_admin, dsm) "
@@ -274,7 +310,7 @@ def personal_for(username: str) -> str:
     """Path of the account's personal gallery, or ""."""
     name = personal_name(username)
     row = _rows()[0].get(name) if name else None
-    if row and row["enabled"] and row["owner"].lower() == (username or "").lower():
+    if row and row["enabled"] and row["owner"].lower() == (username or "").lower() and _personal_root_ok(row):
         return "/~" + name + "/"
     return ""
 

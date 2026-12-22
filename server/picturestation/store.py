@@ -224,12 +224,25 @@ def flags() -> dict:
     return {k: flag(k) for k in FLAGS}
 
 
+_generation = [0]  # raised when a gallery is deleted: every thread drops its cached connections
+
+
+def forget_connections():
+    _generation[0] += 1
+
+
 def db() -> sqlite3.Connection:
     """Database of the current gallery (one connection per gallery and thread)."""
     g = config.current()
     cons = getattr(_local, "cons", None)
-    if cons is None:
+    if cons is None or getattr(_local, "gen", None) != _generation[0]:
+        for c in (cons or {}).values():
+            try:
+                c.close()
+            except Exception:
+                pass
         cons = _local.cons = {}
+        _local.gen = _generation[0]
     con = cons.get(g.db_path)
     if con is None:
         os.makedirs(g.data_dir, exist_ok=True)

@@ -30,4 +30,3 @@ services:
       PICTURESTATION_DSM_APP: SYNO.SDS._ThirdParty.App.@PKG@
       # personal galleries /~user over homes/<user>/Photos, as Synology Photos' personal space
       PICTURESTATION_HOMES: /homes
-      PICTURESTATION_GALLERY_ROOTS: /homes

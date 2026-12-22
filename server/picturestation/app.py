@@ -334,7 +334,15 @@ def _dsm_login(user: str, pw: str, otp: str):
                 log.exception("personal gallery of %s", u["username"])
         return (u, 0) if u is not None else (None, E_LOGIN)
     if res == dsm.DENIED and store.valid_name(user.strip()):
-        store.dsm_revoke(user.strip())
+        from . import galleries
+        for g in [config.MAIN] + galleries.all_enabled():
+            tok = config.use(g)
+            try:
+                store.dsm_revoke(user.strip())
+            except Exception:
+                log.exception("revoke %s in gallery %r", user.strip(), g.name)
+            finally:
+                config.reset(tok)
     return None, {dsm.OTP_NEEDED: E_LOGIN_OTP, dsm.OTP_BAD: E_LOGIN_OTP_BAD, dsm.DENIED: E_LOGIN_NOPRIV,
                   dsm.DISABLED: E_LOGIN_DSM_ACCOUNT, dsm.UNAVAILABLE: E_LOGIN_DSM_DOWN,
                   dsm.BUSY: E_LOGIN_MAX}.get(res, E_LOGIN)

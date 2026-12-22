@@ -22,9 +22,10 @@ GALLERIES_DIR = os.path.join(DATA_DIR, "galleries")
 GALLERY_ROOTS = [os.path.realpath(p) for p in env("GALLERY_ROOTS", "/srv/galleries:/mnt/galleries").split(":") if p]
 # Users' home folders (Synology package: DSM's "homes"). Set: every DSM account that signs in and has a folder
 # Photos in its home gets its own gallery /~name over it, like the personal space of Synology Photos.
+# Galleries made in Settings may never be put over the homes (that would open someone's personal photos).
 HOMES = os.path.realpath(env("HOMES")) if env("HOMES") else ""
-if HOMES and HOMES not in GALLERY_ROOTS:
-    GALLERY_ROOTS.append(HOMES)
+GALLERY_ROOTS = [r for r in GALLERY_ROOTS if not HOMES or not (r == HOMES or r.startswith(HOMES + os.sep)
+                                                                 or HOMES.startswith(r + os.sep))]
 # Verzia, ktoru hlasime appke. Appka zapina funkcie od 2115/2124/2700; 3483 = posledna Photo Station 6.8.9.
 PKG_VERSION = "3483"
 PKG_VERSION_STRING = "6.8.9-3483"
