@@ -368,6 +368,17 @@ def dsm_user(name: str, dsm_admin: bool):
     return get_user(u["username"])
 
 
+def dsm_revoke(name: str):
+    """DSM accepted the password but no longer lets this account use the app: an administrator right that
+    came from DSM goes, and so do the account's sign-ins."""
+    d = db()
+    u = d.execute("SELECT username FROM users WHERE username=? COLLATE NOCASE AND dsm=1", (name,)).fetchone()
+    if u is not None:
+        d.execute("UPDATE users SET admin=0 WHERE username=? AND dsm_admin=1", (u["username"],))
+        d.execute("UPDATE users SET dsm_admin=0 WHERE username=?", (u["username"],))
+        d.execute("DELETE FROM sessions WHERE username=?", (u["username"],))
+
+
 def authenticate(username: str, pw: str):
     u = get_user(username)
     if u is None:

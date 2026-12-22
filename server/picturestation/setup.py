@@ -118,7 +118,7 @@ def _reset_admin(body: dict) -> str:
                        (name, store.hash_pw(pw), "created by the DSM install wizard"))
             return f"administrator {name} created"
         name = u["username"]
-        db.execute("UPDATE users SET pw_hash=?, admin=1, disabled=0 WHERE username=?", (store.hash_pw(pw), name))
+        db.execute("UPDATE users SET pw_hash=?, admin=1, disabled=0, dsm=0, dsm_admin=0 WHERE username=?", (store.hash_pw(pw), name))
         db.execute("DELETE FROM sessions WHERE username=?", (name,))
     return f"password of administrator {name} set"
 

@@ -158,6 +158,49 @@ check("DSM 'admin' takes over the local 'admin' row", r.get("success") and u["ds
 check("but not its administrator right (not admin in DSM)", u["admin"] == 0, dict(u))
 check("the old local password is gone", not store.check_pw("lokalne-heslo", u["pw_hash"]))
 
+# saving a user's form with the admin box unchanged keeps the right DSM's
+from picturestation import admin as adminmod, setup as setupmod  # noqa: E402
+ACCOUNTS["boss"] = ("bossovo-heslo", True, True, "")
+login(client("192.168.1.70"), "boss", "bossovo-heslo")
+adminmod.user_update(None, {"username": "boss", "admin": True, "note": "x"})
+check("unchanged admin box keeps the right from DSM", store.get_user("boss")["dsm_admin"] == 1)
+
+# DSM accepts the password but no longer allows the app: DSM's admin right and the sign-ins go
+cd2 = client("192.168.1.71")
+login(cd2, "boss", "bossovo-heslo")
+ACCOUNTS["boss"] = ("bossovo-heslo", False, True, "")
+r = login(client("192.168.1.72"), "boss", "bossovo-heslo")
+u = store.get_user("boss")
+check("app right withdrawn: 406", code(r) == 406, r)
+check("and the admin right from DSM is gone", u["admin"] == 0 and u["dsm_admin"] == 0, dict(u))
+chk = cd2.post(W + "auth.php", data=dict(api="SYNO.PhotoStation.Auth", method="checkauth", version="1")).json()
+check("and boss's sign-ins ended", chk["data"]["username"] == "", chk)
+r = login(client("192.168.1.73"), "boss", "zle")
+check("wrong password: 407", code(r) == 407, r)
+
+# the install wizard's reset of a name that is a DSM account: DSM decides again at the next sign-in
+ACCOUNTS["boss"] = ("bossovo-heslo", True, False, "")
+setupmod._reset_admin({"username": "boss", "password": "wizard-heslo"})
+check("reset makes boss a local admin", store.get_user("boss")["dsm"] == 0 and store.get_user("boss")["admin"] == 1)
+login(client("192.168.1.74"), "boss", "bossovo-heslo")
+u = store.get_user("boss")
+check("next DSM sign-in: not admin in DSM, not admin here", u["dsm"] == 1 and u["admin"] == 0, dict(u))
+
+# parallel wrong passwords from ONE visitor: no more than DSM_VISITOR_FAILS reach DSM
+appmod._fails.clear()
+dsm._fails.clear()
+SLOW["on"] = True
+before = SEEN["login"]
+out1 = []
+ths = [threading.Thread(target=lambda: out1.append(code(login(client("10.8.8.8"), "eva", "zle"))))
+       for _ in range(8)]
+[t.start() for t in ths]
+[t.join() for t in ths]
+SLOW["on"] = False
+check(f"8 parallel from one visitor: at most {appmod.DSM_VISITOR_FAILS} reach DSM",
+      SEEN["login"] - before <= appmod.DSM_VISITOR_FAILS, (SEEN["login"] - before, out1))
+check("no pending sign-ins left behind", not appmod._dsm_pending, appmod._dsm_pending)
+
 # one visitor: at most DSM_VISITOR_FAILS wrong passwords, the rest of the budget stays for others
 dsm._fails.clear()
 before = SEEN["login"]

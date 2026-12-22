@@ -113,8 +113,8 @@ def user_update(me, b):
         raise AdminError("At least one administrator must remain.")
     if b.get("disabled") and u["admin"] and _admins_left(exclude=name) == 0:
         raise AdminError("The last administrator cannot be disabled.")
-    if "admin" in b:
-        # set here, the right is the gallery's own, not DSM's (store.dsm_user)
+    if "admin" in b and bool(b["admin"]) != bool(u["admin"]):
+        # changed here, the right is the gallery's own, not DSM's (store.dsm_user)
         db.execute("UPDATE users SET admin=?, dsm_admin=0 WHERE username=?", (int(bool(b["admin"])), name))
     if "disabled" in b:
         db.execute("UPDATE users SET disabled=? WHERE username=?", (int(bool(b["disabled"])), name))

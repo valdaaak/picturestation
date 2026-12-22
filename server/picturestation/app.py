@@ -79,6 +79,7 @@ _fails = {}  # ip -> (pocet, od kedy)
 _fails_lock = threading.Lock()
 MAX_FAILS, FAIL_WINDOW = 10, 600
 DSM_VISITOR_FAILS = 3
+_dsm_pending: dict = {}  # visitor IP -> DSM sign-ins under way (they count against DSM_VISITOR_FAILS)
 
 
 class ApiError(Exception):
@@ -324,6 +325,8 @@ def _dsm_login(user: str, pw: str, otp: str):
     if res == dsm.OK:
         u = store.dsm_user(user.strip(), dsm_admin)
         return (u, 0) if u is not None else (None, E_LOGIN)
+    if res == dsm.DENIED and store.valid_name(user.strip()):
+        store.dsm_revoke(user.strip())
     return None, {dsm.OTP_NEEDED: E_LOGIN_OTP, dsm.OTP_BAD: E_LOGIN_OTP_BAD, dsm.DENIED: E_LOGIN_NOPRIV,
                   dsm.DISABLED: E_LOGIN_DSM_ACCOUNT, dsm.UNAVAILABLE: E_LOGIN_DSM_DOWN,
                   dsm.BUSY: E_LOGIN_MAX}.get(res, E_LOGIN)
@@ -360,15 +363,36 @@ def api_auth(ctx: Ctx):
             if now - since > FAIL_WINDOW:
                 n, since = 0, now
             # with DSM accounts one visitor may use only part of the budget that protects DSM (dsm.FAIL_CAP)
-            if n >= (DSM_VISITOR_FAILS if dsm.ENABLED and config.current().is_main else MAX_FAILS):
+            use_dsm = dsm.ENABLED and config.current().is_main
+            pending = _dsm_pending.get(ip, 0) if use_dsm else 0
+            if n + pending >= (DSM_VISITOR_FAILS if use_dsm else MAX_FAILS):
                 return err(E_LOGIN_MAX)
+            if use_dsm:
+                _dsm_pending[ip] = pending + 1
         user = ctx.p.get("username", "")
-        if dsm.ENABLED and config.current().is_main:
-            u, code = _dsm_login(user, ctx.p.get("password", ""), ctx.p.get("otp_code", ""))
-            if code in (E_LOGIN_OTP, E_LOGIN_DSM_DOWN, E_LOGIN_NOPRIV, E_LOGIN_DSM_ACCOUNT, E_LOGIN_MAX):
-                return err(code)  # not a wrong password: no strike against the visitor
+        if use_dsm:
+            u, code = None, E_LOGIN
+            try:
+                u, code = _dsm_login(user, ctx.p.get("password", ""), ctx.p.get("otp_code", ""))
+            finally:
+                # a wrong password (not 2FA needed, DSM down, no app right, ...) becomes a strike in the same
+                # step that frees the place, so parallel attempts never slip between the two counts
+                strike = code and code not in (E_LOGIN_OTP, E_LOGIN_DSM_DOWN, E_LOGIN_NOPRIV,
+                                               E_LOGIN_DSM_ACCOUNT, E_LOGIN_MAX)
+                with _fails_lock:
+                    left = _dsm_pending.get(ip, 1) - 1
+                    if left > 0:
+                        _dsm_pending[ip] = left
+                    else:
+                        _dsm_pending.pop(ip, None)
+                    if strike:
+                        n2, since2 = _fails.get(ip, (0, time.time()))
+                        if time.time() - since2 > FAIL_WINDOW:
+                            n2, since2 = 0, time.time()
+                        _fails[ip] = (n2 + 1, since2)
+            if code and not strike:
+                return err(code)
             if code:
-                _add_fail(ctx.req)
                 log.warning("failed DSM sign-in %r from %s", user, ip)
                 return err(code)
         else:
