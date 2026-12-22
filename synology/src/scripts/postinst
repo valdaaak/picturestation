@@ -1,10 +1,24 @@
 #!/bin/sh
-# Runs as the package user after the files are installed.
-# Writes the uid/gid for the container, so its data in the shared folder belongs to the package user.
+# Runs as the package user after the files are installed (also on an upgrade).
+# 1. uid/gid for the container, so its files belong to the package user.
+# 2. One-time setup code for the first-start wizard, put into the link in the DSM main menu
+#    (that icon is shown to DSM administrators only). Once the gallery is set up, the link is plain.
 ENV="$SYNOPKG_PKGDEST/compose/.env"
 {
   echo "PUID=$(id -u)"
   echo "PGID=$(id -g)"
 } > "$ENV"
-echo "postinst: wrote $ENV ($(id -u):$(id -g))" >> "$SYNOPKG_PKGDEST/install.log" 2>/dev/null
+
+VAR=${SYNOPKG_PKGVAR:-/var/packages/$SYNOPKG_PKGNAME/var}
+CODE_FILE="$VAR/setup-code"
+UI="$SYNOPKG_PKGDEST/ui/config"
+if [ ! -s "$CODE_FILE" ] && [ ! -e "$VAR/picturestation.sqlite" ]; then
+  (umask 077; head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$CODE_FILE")
+fi
+if [ -s "$CODE_FILE" ]; then
+  CODE=$(tr -cd '0-9a-zA-Z_-' < "$CODE_FILE")
+  sed -i "s|\"url\": \"/\"|\"url\": \"/?setup=$CODE\"|" "$UI"
+fi
+
+echo "postinst: $(id -u):$(id -g), setup code: $([ -s "$CODE_FILE" ] && echo yes || echo no)" >> "$VAR/install.log" 2>/dev/null
 exit 0

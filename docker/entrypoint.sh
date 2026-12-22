@@ -51,9 +51,22 @@ for CC in $(printf '%s' "${PICTURESTATION_GEONAMES_COUNTRIES:-}" | tr 'a-z,' 'A-
   rm -rf "$G.tmp"
 done
 
+HAS_USERS=0
+python3 -m picturestation.cli list | grep -v '^@' | grep -v '^ ' | grep -q . && HAS_USERS=1
+
+# With PICTURESTATION_SETUP=wizard the owner creates the administrator in the browser, with a one-time
+# setup code (the Synology package writes it at install time and puts it into the DSM menu link).
+if [ "${PICTURESTATION_SETUP:-}" = wizard ] && [ "$HAS_USERS" = 0 ]; then
+  if [ ! -s "$DATA/setup-code" ]; then
+    (umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(16))' > "$DATA/setup-code")
+  fi
+  echo "============================================================"
+  echo " set up the gallery in the browser: http://<this server>:<port>/?setup=$(cat "$DATA/setup-code")"
+  echo "============================================================"
+fi
+
 # first administrator: PICTURESTATION_ADMIN_PASSWORD, otherwise a random password printed once.
-# With PICTURESTATION_SETUP=wizard (Synology package) the owner creates it in the browser instead.
-if [ "${PICTURESTATION_SETUP:-}" != wizard ] && ! python3 -m picturestation.cli list | grep -v '^@' | grep -v '^ ' | grep -q .; then
+if [ "${PICTURESTATION_SETUP:-}" != wizard ] && [ "$HAS_USERS" = 0 ]; then
   NAME=${PICTURESTATION_ADMIN_USER:-admin}
   PW=${PICTURESTATION_ADMIN_PASSWORD:-}
   if [ -z "$PW" ]; then

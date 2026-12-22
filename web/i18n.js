@@ -15,6 +15,7 @@ const I18N_SK = {
   "At least 8 characters.": "Aspoň 8 znakov.",
   "Create the gallery": "Vytvoriť galériu",
   "The passwords do not match.": "Heslá sa nezhodujú.",
+  "To set up this gallery, open it from Picturestation in the Synology DSM main menu. With Docker, use the link from the container log.": "Galériu nastavíš, keď ju otvoríš cez Picturestation v hlavnom menu Synology DSM. Pri Dockeri použi odkaz z logu kontajnera.",
   "Something went wrong. Try again.": "Niečo sa pokazilo. Skús to znova.",
   "The gallery has been updated.": "Galéria bola aktualizovaná.",
   "Reload page": "Obnoviť stránku",

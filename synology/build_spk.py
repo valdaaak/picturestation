@@ -93,7 +93,7 @@ def build(a):
             add(t, f"ui/images/icon_{s}.png", png(s))
         ui = {".url": {f"SYNO.SDS._ThirdParty.App.{pkg}": {
             "type": "url", "title": a.title, "desc": "Photo gallery",
-            "icon": "images/icon_{0}.png", "allUsers": True,
+            "icon": "images/icon_{0}.png", "allUsers": False,
             "protocol": "http", "port": str(port), "url": "/"}}}
         add(t, "ui/config", text(json.dumps(ui, indent=2) + "\n"))
         add_dir(t, "demo")

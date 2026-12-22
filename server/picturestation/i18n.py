@@ -26,6 +26,8 @@ SK = {
     "Invalid name.": "Neplatné meno.",
     "The gallery is already set up.": "Galéria je už nastavená.",
     "Set up the gallery from a computer on your home network.": "Galériu nastav z počítača v domácej sieti.",
+    "Open the gallery with the setup link: in Synology from the DSM main menu, in Docker from the container log.":
+        "Galériu otvor cez odkaz na nastavenie: v Synology z hlavného menu DSM, v Dockeri z logu kontajnera.",
     "Such a user already exists.": "Taký používateľ už existuje.",
     "At least one administrator must remain.": "Aspoň jeden admin musí zostať.",
     "The last administrator cannot be disabled.": "Posledného admina nemožno zablokovať.",

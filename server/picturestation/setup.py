@@ -5,13 +5,19 @@ Only with PICTURESTATION_SETUP=wizard (the Synology package sets it), only in th
 while it has no user at all. Without the setting the old way stays: the container or the installer
 creates `admin` with a random password.
 
-The wizard is refused from the internet: the first visitor would become the administrator, so it
-must be someone on the owner's own network. A request that came through a proxy with a public address
-in X-Forwarded-For is refused even when the proxy is not trusted (an attacker can only refuse himself).
+Two locks, because the first visitor would become the administrator:
+- a one-time setup code in DATA_DIR/setup-code. The Synology package writes it at install time and puts
+  it into the link in the DSM main menu (admins only); the container writes one and prints the link to
+  its log. A web page on the home network cannot know it, so DNS rebinding gets nowhere.
+- the home network: a request from a public address, or through a proxy with a public address in
+  X-Forwarded-For, is refused even when the proxy is not trusted (an attacker can only refuse himself).
+The code is deleted once the administrator exists.
 """
+import hmac
 import ipaddress
 import json
 import logging
+import os
 import threading
 
 from starlette.concurrency import run_in_threadpool
@@ -24,6 +30,23 @@ from . import config, i18n, store
 log = logging.getLogger("picturestation.setup")
 ENABLED = config.env("SETUP", "") == "wizard"
 _lock = threading.Lock()
+
+
+def code_file() -> str:
+    return os.path.join(config.DATA_DIR, "setup-code")
+
+
+def _code() -> str:
+    try:
+        with open(code_file(), encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
+def code_ok(supplied: str) -> bool:
+    expected = _code()
+    return bool(expected) and hmac.compare_digest(supplied.strip().encode(), expected.encode())
 
 
 def needed() -> bool:
@@ -66,6 +89,10 @@ def _create(body: dict) -> str:
                            (name, store.hash_pw(pw), "created by the setup wizard"))
         store.set_setting("title", title or None)
         store.set_setting("language", lang if lang in i18n.LANGS else "auto")
+    try:
+        os.remove(code_file())
+    except OSError:
+        pass
     log.info("setup wizard: administrator %s created", name)
     return name
 
@@ -81,6 +108,11 @@ async def api_setup(req: Request):
     if not from_home_network(req):
         log.warning("setup wizard refused for %s (not a home network address)", req.client.host if req.client else "?")
         return fail("Set up the gallery from a computer on your home network.", 403)
+    if not await run_in_threadpool(needed):
+        return fail("The gallery is already set up.", 409)
+    if not code_ok(req.headers.get("x-setup-code", "")):
+        log.warning("setup wizard refused for %s (setup code missing or wrong)", req.client.host if req.client else "?")
+        return fail("Open the gallery with the setup link: in Synology from the DSM main menu, in Docker from the container log.", 403)
     try:
         body = json.loads(await req.body() or b"{}")
         if not isinstance(body, dict):

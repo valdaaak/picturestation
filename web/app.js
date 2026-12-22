@@ -1116,12 +1116,31 @@ async function loadInfo() {
 }
 
 // ---------- first start (Synology package): the owner creates the administrator ----------
+// One-time setup code from the link in the DSM main menu (or the container log): ?setup=...
+// Kept for this tab only, so a language switch (reload) keeps it; removed from the address bar.
+const SETUP_CODE = (() => {
+  const u = new URL(location.href);
+  const c = u.searchParams.get("setup");
+  if (c) {
+    try { sessionStorage.setItem("ps_setup", c); } catch (e) { /* ostane len do obnovenia */ }
+    u.searchParams.delete("setup");
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+  }
+  try { return c || sessionStorage.getItem("ps_setup") || ""; } catch (e) { return c || ""; }
+})();
+
 function showSetup() {
   const d = $("setupDlg");
   const f = $("setupForm");
+  d.addEventListener("cancel", (ev) => ev.preventDefault());  // Esc must not skip the setup
+  if (!SETUP_CODE) {  // without the code the form cannot work: say where to open the gallery from
+    f.querySelectorAll("label, p, .row").forEach((el) => { el.hidden = true; });
+    $("setupNoCode").hidden = false;
+    d.showModal();
+    return;
+  }
   $("setupLang").value = LANG;
   f.title.value = t("Photos");
-  d.addEventListener("cancel", (ev) => ev.preventDefault());  // Esc must not skip the setup
   d.showModal();
   f.password.focus();
 }
@@ -1138,12 +1157,12 @@ $("setupForm").addEventListener("submit", async (ev) => {
   btn.disabled = true;
   try {
     const r = await fetch((window.PS_BASE || "") + "/api/setup", {
-      method: "POST", headers: { "Content-Type": "application/json", "X-Lang": LANG },
+      method: "POST", headers: { "Content-Type": "application/json", "X-Lang": LANG, "X-Setup-Code": SETUP_CODE },
       body: JSON.stringify({ username: f.username.value.trim(), password: f.password.value,
         title: f.title.value.trim(), language: $("setupLang").value }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { fail(j.error || t("Something went wrong. Try again.")); btn.disabled = false; return; }
-    try { localStorage.setItem("lang", $("setupLang").value); } catch (e) { /* nic */ }
+    try { localStorage.setItem("lang", $("setupLang").value); sessionStorage.removeItem("ps_setup"); } catch (e) { /* nic */ }
     location.reload();
   } catch (e) {
     fail(t("Something went wrong. Try again."));
