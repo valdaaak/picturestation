@@ -335,7 +335,7 @@ def _dsm_login(user: str, pw: str, otp: str):
         return (u, 0) if u is not None else (None, E_LOGIN)
     if res == dsm.DENIED and store.valid_name(user.strip()):
         from . import galleries
-        for g in [config.MAIN] + galleries.all_enabled():
+        for g in [config.MAIN] + galleries.all_databases():
             tok = config.use(g)
             try:
                 store.dsm_revoke(user.strip())

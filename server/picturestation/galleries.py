@@ -59,8 +59,12 @@ def hostnames(text: str) -> list:
 
 
 def _gallery(row, prefix=""):
-    if row.get("owner") and not _personal_root_ok(row):
-        return None
+    if row.get("owner"):
+        if not _personal_root_ok(row):
+            return None
+        # the stored folder exactly, never resolved again: a link swapped in later fails ids.abs_path
+        g = config.Gallery(row["name"], row["root"], os.path.join(config.GALLERIES_DIR, row["name"]), row["title"])
+        return config.Gallery(g.name, g.root, g.data_dir, g.title, prefix) if prefix else g
     g = config.private(row["name"], row["root"], row["title"])
     return config.Gallery(g.name, g.root, g.data_dir, g.title, prefix) if prefix else g
 
@@ -72,6 +76,16 @@ def _personal_root_ok(row) -> bool:
         return False
     real = os.path.realpath(row["root"])
     return real == row["root"] and real.startswith(config.HOMES + os.sep)
+
+
+def all_databases() -> list:
+    """Every gallery that has a database, enabled or not, whatever its folder (for ending sign-ins)."""
+    out = []
+    for r in store.main_db().execute("SELECT name, title FROM galleries"):
+        d = os.path.join(config.GALLERIES_DIR, r["name"])
+        if os.path.exists(os.path.join(d, "picturestation.sqlite")):
+            out.append(config.Gallery(r["name"], "", d, r["title"]))
+    return out
 
 
 def by_name(name: str, prefix: str = ""):
@@ -236,6 +250,7 @@ def delete(name):
         dst = os.path.join(config.GALLERIES_DIR, ".deleted", f"{name}-{time.strftime('%Y%m%d-%H%M%S')}")
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.move(src, dst)
+        store.forget_connections()  # also those opened while it was moving
 
 
 def _in_gallery(name):
