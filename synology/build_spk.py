@@ -128,20 +128,33 @@ def share_choice(w, intro):
 
 
 INSTALL_SH = r"""#!/bin/sh
-# Generates the install wizard with the shared folders of this NAS to choose from. A shared folder is a
-# folder at the top of a volume; DSM's own folders there start with @ or #.
+# Generates the install wizard with the shared folders of this NAS to choose from. DSM lists its shared
+# folders in smb.share.conf (one [name] section each; readable by any user). A folder left on a volume after
+# its shared folder was deleted is not offered: choosing it would make DSM register a share nobody can see.
+# homes is left out: it holds every user's home folder.
+CONF=/etc/samba/smb.share.conf
 L=''
 D=''
-for d in /volume[0-9]*/*/; do
-  [ -d "$d" ] || continue
-  n=${d%/}
-  n=${n##*/}
-  case "$n" in @*|'#'*|.*|lost+found) continue ;; esac
-  case "$n" in *[\\/:*?\"\<\>\|]*) continue ;; esac
-  case ",$L," in *",[\"$n\",\"$n\"],"*) continue ;; esac
-  L="$L${L:+,}[\"$n\",\"$n\"]"
-  [ "$n" = '@DEFAULTSHARE@' ] && D="$n"
-done
+add() {
+  case "$1" in ''|homes|@*|'#'*|.*) return ;; esac
+  case "$1" in *[\\/:*?\"\<\>\|]*) return ;; esac
+  case ",$L," in *",[\"$1\",\"$1\"],"*) return ;; esac
+  L="$L${L:+,}[\"$1\",\"$1\"]"
+  [ "$1" = '@DEFAULTSHARE@' ] && D="$1"
+}
+if [ -r "$CONF" ]; then
+  while IFS= read -r line; do
+    case "$line" in '['*']') n=${line#\[}; add "${n%\]}" ;; esac
+  done < "$CONF"
+fi
+if [ -z "$L" ]; then
+  # no readable list: the folders at the top of the volumes (DSM's own start with @ or #)
+  for d in /volume[0-9]*/*/; do
+    [ -d "$d" ] || continue
+    n=${d%/}
+    add "${n##*/}"
+  done
+fi
 case "$SYNOPKG_DSM_LANGUAGE" in
   csy) J=$(cat <<'JSON'
 @CSY@

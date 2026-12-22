@@ -1,19 +1,33 @@
 #!/bin/sh
-# Runs before the files are installed (also on an upgrade, where the wizard fields are not set).
-# The DSM wizard cannot compare the two password fields reliably, so check them here: on a mismatch or a short
-# password the install stops and DSM shows the message; nothing is installed and the user can try again.
-[ -n "${wizard_password+x}" ] || exit 0
+# Runs before the files are installed (also on an upgrade, where only the photo folder field is set).
+# Checks what the DSM wizard cannot check reliably; on a problem the install stops, DSM shows the message,
+# nothing is installed and the user can try again.
+# 1. The two password fields (the wizard's own comparison does not fire on DSM 7.4).
+# 2. The photo folder is an existing shared folder: otherwise DSM's data-share resource registers a new
+#    shared folder by that name that no user has rights to, so File Station does not even show it.
 case "${SYNOPKG_DSM_LANGUAGE:-}" in
   csy) MISMATCH="Hesla se neshodují. Spusťte instalaci znovu a zadejte stejné heslo dvakrát."
-       SHORT="Heslo musí mít alespoň 8 znaků. Spusťte instalaci znovu." ;;
+       SHORT="Heslo musí mít alespoň 8 znaků. Spusťte instalaci znovu."
+       NOSHARE="Sdílená složka @NAME@ neexistuje. Vytvořte ji v Ovládacím panelu (Sdílená složka) nebo vyberte jinou a spusťte instalaci znovu." ;;
   *)   MISMATCH="The passwords do not match. Start the install again and enter the same password twice."
-       SHORT="The password must have at least 8 characters. Start the install again." ;;
+       SHORT="The password must have at least 8 characters. Start the install again."
+       NOSHARE="The shared folder @NAME@ does not exist. Create it in Control Panel (Shared Folder) or choose another one, then start the install again." ;;
 esac
 fail() {
   [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ] && printf '%s\n' "$1" > "$SYNOPKG_TEMP_LOGFILE"
   echo "$1" >&2
   exit 1
 }
-[ "$wizard_password" = "${wizard_password2:-}" ] || fail "$MISMATCH"
-[ "${#wizard_password}" -ge 8 ] || fail "$SHORT"
+if [ -n "${wizard_password+x}" ]; then
+  [ "$wizard_password" = "${wizard_password2:-}" ] || fail "$MISMATCH"
+  [ "${#wizard_password}" -ge 8 ] || fail "$SHORT"
+fi
+CONF=/etc/samba/smb.share.conf
+if [ -n "${wizard_photo_share:-}" ] && [ -r "$CONF" ]; then
+  found=''
+  while IFS= read -r line; do
+    [ "$line" = "[$wizard_photo_share]" ] && { found=1; break; }
+  done < "$CONF"
+  [ -n "$found" ] || fail "${NOSHARE%%@NAME@*}\"$wizard_photo_share\"${NOSHARE#*@NAME@}"
+fi
 exit 0
