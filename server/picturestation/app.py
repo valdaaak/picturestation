@@ -16,13 +16,15 @@ from starlette.responses import RedirectResponse, Response, StreamingResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import admin, catalog, config, geo, i18n, ids, media, pairing, setup, store, tvvideo
+from . import admin, catalog, config, dsm, geo, i18n, ids, media, pairing, setup, store, tvvideo
 
 log = logging.getLogger("picturestation.api")
 
 # Chybove kody (webapi.inc.php, sdk/WebAPI.inc.php)
 E_UNKNOWN, E_BAD_REQUEST, E_NO_API, E_NO_METHOD, E_VERSION, E_NO_PERM = 100, 101, 102, 103, 104, 105
 E_LOGIN_NOPRIV, E_LOGIN, E_LOGIN_MAX = 406, 407, 410
+# DSM accounts (dsm.py): code needed / wrong, DSM not reachable, account disabled or password expired
+E_LOGIN_OTP, E_LOGIN_OTP_BAD, E_LOGIN_DSM_DOWN, E_LOGIN_DSM_ACCOUNT = 408, 409, 411, 412
 E_ALBUM_PASSWORD, E_ALBUM_NO_ACCESS = 416, 417
 E_PHOTO_BAD, E_PHOTO_DENY = 456, 457
 E_THUMB_BAD, E_THUMB_DENY, E_THUMB_NOFILE = 501, 502, 504
@@ -315,6 +317,17 @@ def auth_data(ctx: Ctx, username, sid) -> dict:
             "allow_download": r["download"], "show_detail": not r["hide_detail"]}
 
 
+def _dsm_login(user: str, pw: str, otp: str):
+    """(user row, 0) or (None, error code) for a sign-in with a DSM account."""
+    res, dsm_admin = dsm.login(user.strip(), pw, otp)
+    if res == dsm.OK:
+        u = store.dsm_user(user.strip(), dsm_admin)
+        return (u, 0) if u is not None else (None, E_LOGIN)
+    return None, {dsm.OTP_NEEDED: E_LOGIN_OTP, dsm.OTP_BAD: E_LOGIN_OTP_BAD, dsm.DENIED: E_LOGIN_NOPRIV,
+                  dsm.DISABLED: E_LOGIN_DSM_ACCOUNT, dsm.UNAVAILABLE: E_LOGIN_DSM_DOWN,
+                  dsm.BUSY: E_LOGIN_MAX}.get(res, E_LOGIN)
+
+
 def _client_ip(req: Request) -> str:
     return req.client.host if req.client else "?"
 
@@ -348,7 +361,17 @@ def api_auth(ctx: Ctx):
             if n >= MAX_FAILS:
                 return err(E_LOGIN_MAX)
         user = ctx.p.get("username", "")
-        u = store.authenticate(user, ctx.p.get("password", ""))
+        if dsm.ENABLED and config.current().is_main:
+            u, code = _dsm_login(user, ctx.p.get("password", ""), ctx.p.get("otp_code", ""))
+            if code in (E_LOGIN_OTP, E_LOGIN_DSM_DOWN, E_LOGIN_NOPRIV, E_LOGIN_DSM_ACCOUNT, E_LOGIN_MAX):
+                return err(code)  # not a wrong password: no strike against the visitor
+            if code:
+                with _fails_lock:
+                    _fails[ip] = (n + 1, since)
+                log.warning("failed DSM sign-in %r from %s", user, ip)
+                return err(code)
+        else:
+            u = store.authenticate(user, ctx.p.get("password", ""))
         if u is None:
             with _fails_lock:
                 _fails[ip] = (n + 1, since)
@@ -387,6 +410,7 @@ def api_info(ctx: Ctx):
                         "geo_tag": geo.available(), "desc_tag": True},
         "paging_item_count": 120, "show_album_hit": False, "show_lightbox_information": True,
         "photo_share": _photo_share_name() if ctx.perm.admin else "",
+        "dsm_login": dsm.ENABLED and config.current().is_main,
     })
 
 

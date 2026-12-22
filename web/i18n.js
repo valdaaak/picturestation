@@ -98,6 +98,16 @@ const I18N_SK = {
   "Sign in": "Prihlásiť",
   "Nothing found.": "Nič sa nenašlo.",
   "The album is empty.": "Album je prázdny.",
+  "Verification code": "Overovací kód",
+  "Sign in with your Synology account.": "Prihlás sa svojím účtom Synology.",
+  "Your account may not use this gallery. An administrator can allow it in DSM: Control Panel, User, Applications.":
+    "Tvoj účet nemá povolenú túto galériu. Administrátor ju môže povoliť v DSM: Ovládací panel, Používateľ, Aplikácie.",
+  "Enter the verification code from your authenticator app.": "Zadaj overovací kód z aplikácie na overenie.",
+  "Wrong verification code.": "Nesprávny overovací kód.",
+  "The Synology sign-in is not available right now. Try again later.":
+    "Prihlásenie cez Synology teraz nie je dostupné. Skús to neskôr.",
+  "Your Synology account is disabled or its password has expired. Sign in to DSM first.":
+    "Tvoj účet Synology je zablokovaný alebo mu vypršalo heslo. Najprv sa prihlás do DSM.",
   "No photos yet. In File Station, upload them to the shared folder \u201c{name}\u201d, then reload this page.":
     "Zatiaľ tu nie sú žiadne fotky. Nahraj ich vo File Station do zdieľaného priečinka \u201e{name}\u201c a potom obnov túto stránku.",
   "password": "heslo",

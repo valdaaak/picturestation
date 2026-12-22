@@ -93,6 +93,8 @@
     <h2 id="loginTitle" data-t="Sign-in">Sign-in</h2>
     <label><span data-t="Name">Name</span> <input name="username" autocomplete="username" required></label>
     <label><span data-t="Password">Password</span> <input name="password" type="password" autocomplete="current-password" required></label>
+    <label id="otpRow" hidden><span data-t="Verification code">Verification code</span> <input name="otp_code" inputmode="numeric" autocomplete="one-time-code"></label>
+    <p class="hint" id="dsmHint" hidden data-t="Sign in with your Synology account.">Sign in with your Synology account.</p>
     <p class="err" id="loginErr" hidden></p>
     <div class="row">
       <button type="button" id="loginCancel" class="link" data-t="Cancel">Cancel</button>

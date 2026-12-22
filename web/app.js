@@ -125,18 +125,34 @@ $("loginForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const f = new FormData(ev.target);
   try {
-    const d = await call("auth.php", "SYNO.PhotoStation.Auth", "login",
-      { username: f.get("username"), password: f.get("password") });
+    const q = { username: f.get("username"), password: f.get("password") };
+    if (!$("otpRow").hidden && f.get("otp_code")) q.otp_code = f.get("otp_code");
+    const d = await call("auth.php", "SYNO.PhotoStation.Auth", "login", q);
     S.user = d.username;
     S.isAdmin = !!d.is_admin;
     S.canComment = !!d.allow_comment;
     renderUser();
     $("loginDlg").close();
     ev.target.reset();
+    $("otpRow").hidden = true;
     await loadInfo();
     route();
   } catch (e) {
-    showLogin(e.code === 410 ? t("Too many attempts, try again in 10 minutes.") : t("Wrong user name or password."));
+    const msg = {
+      406: t("Your account may not use this gallery. An administrator can allow it in DSM: Control Panel, User, Applications."),
+      408: t("Enter the verification code from your authenticator app."),
+      409: t("Wrong verification code."),
+      410: t("Too many attempts, try again in 10 minutes."),
+      411: t("The Synology sign-in is not available right now. Try again later."),
+      412: t("Your Synology account is disabled or its password has expired. Sign in to DSM first."),
+    }[e.code] || t("Wrong user name or password.");
+    if (e.code === 408 || e.code === 409) {
+      $("otpRow").hidden = false;
+      showLogin(msg);
+      $("otpRow").querySelector("input").focus();
+      return;
+    }
+    showLogin(msg);
   }
 });
 $("loginCancel").onclick = () => $("loginDlg").close();
@@ -1107,6 +1123,7 @@ async function loadInfo() {
     S.infoDownload = S.canDownload = info.allow_download_orig !== false;
     S.hideSearch = !!info.hide_search;
     S.photoShare = info.photo_share || "";
+    $("dsmHint").hidden = !info.dsm_login;
     $("brand").textContent = S.title;
     document.title = S.title;
     document.querySelector('.tabs a[data-tab="timeline"]').hidden = !!info.disable_timeline;

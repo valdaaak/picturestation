@@ -330,6 +330,26 @@ def get_user(username: str):
     return db().execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
 
 
+def dsm_user(name: str, dsm_admin: bool):
+    """The gallery user for a DSM account DSM has just accepted: created on the first sign-in, an
+    administrator when it is one in DSM (a gallery administrator may promote others; that stays). The local
+    password is not used in this mode. None when the account is disabled in the gallery or the name cannot be
+    a gallery user name."""
+    if not valid_name(name):
+        return None
+    d = db()
+    u = d.execute("SELECT * FROM users WHERE username=? COLLATE NOCASE", (name,)).fetchone()
+    if u is None:
+        d.execute("INSERT INTO users(username, pw_hash, admin, note) VALUES (?,?,?,?)",
+                  (name, hash_pw(secrets.token_urlsafe(24)), int(dsm_admin), "DSM account"))
+        return get_user(name)
+    if u["disabled"]:
+        return None
+    if dsm_admin and not u["admin"]:
+        d.execute("UPDATE users SET admin=1 WHERE username=?", (u["username"],))
+    return get_user(u["username"])
+
+
 def authenticate(username: str, pw: str):
     u = get_user(username)
     if u is None:

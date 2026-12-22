@@ -23,3 +23,6 @@ services:
       PICTURESTATION_ROOT: /photos
       PICTURESTATION_DATA: /data
       PICTURESTATION_TITLE: "Picturestation"
+      # sign in with DSM accounts; who may use the app: Control Panel > User > Applications
+      PICTURESTATION_AUTH: dsm
+      PICTURESTATION_DSM_APP: SYNO.SDS._ThirdParty.App.@PKG@
