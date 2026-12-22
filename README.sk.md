@@ -1,6 +1,6 @@
 # Picturestation
 
-**Fotogaléria kompatibilná s Photo Station 6 pre Synology DSM 7.** [English version](README.md)
+**Fotogaléria kompatibilná s Photo Station 6 pre Synology DSM 7.** Web: [picturestation.eu/sk](https://picturestation.eu/sk/). [English version](README.md)
 
 Synology v DSM 7 zrušilo Photo Station. Synology Photos nemá práva na albumy pre skupiny ani albumy pre hostí s heslom a appka DS photo sa k nemu nepripojí. Picturestation to vracia. Je to malý server, ktorý číta priečinok s fotkami iba na čítanie a ponúka:
 
