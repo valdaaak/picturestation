@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs as the package user after the files are installed.
+# Writes the uid/gid for the container, so its data in the shared folder belongs to the package user.
+ENV="$SYNOPKG_PKGDEST/compose/.env"
+{
+  echo "PUID=$(id -u)"
+  echo "PGID=$(id -g)"
+} > "$ENV"
+echo "postinst: wrote $ENV ($(id -u):$(id -g))" >> "$SYNOPKG_PKGDEST/install.log" 2>/dev/null
+exit 0
