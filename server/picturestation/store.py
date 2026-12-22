@@ -246,6 +246,13 @@ def db() -> sqlite3.Connection:
             con.execute("ALTER TABLE access ADD COLUMN deny INTEGER NOT NULL DEFAULT 0")
         if "album_order" not in {r[1] for r in con.execute("PRAGMA table_info(album_props)")}:
             con.execute("ALTER TABLE album_props ADD COLUMN album_order TEXT")
+        ucols = {r[1] for r in con.execute("PRAGMA table_info(users)")}
+        if "dsm_admin" not in ucols:
+            # 1 = the administrator right came from DSM (sign-in with DSM accounts) and goes with it
+            con.execute("ALTER TABLE users ADD COLUMN dsm_admin INTEGER NOT NULL DEFAULT 0")
+        if "dsm" not in ucols:
+            # 1 = a DSM account (sign-in with DSM accounts); 0 = the gallery's own user
+            con.execute("ALTER TABLE users ADD COLUMN dsm INTEGER NOT NULL DEFAULT 0")
         pcols = {r[1] for r in con.execute("PRAGMA table_info(people)")}
         for col in ("face_key", "cover_path"):
             if col not in pcols:
@@ -332,21 +339,32 @@ def get_user(username: str):
 
 def dsm_user(name: str, dsm_admin: bool):
     """The gallery user for a DSM account DSM has just accepted: created on the first sign-in, an
-    administrator when it is one in DSM (a gallery administrator may promote others; that stays). The local
-    password is not used in this mode. None when the account is disabled in the gallery or the name cannot be
-    a gallery user name."""
+    administrator while it is one in DSM. An administrator right that came from DSM goes when DSM withdraws
+    it (with the user's other sign-ins); one given in the gallery's settings stays. The local password is not
+    used in this mode. None when the account is disabled in the gallery or the name cannot be a gallery user
+    name."""
     if not valid_name(name):
         return None
     d = db()
     u = d.execute("SELECT * FROM users WHERE username=? COLLATE NOCASE", (name,)).fetchone()
     if u is None:
-        d.execute("INSERT INTO users(username, pw_hash, admin, note) VALUES (?,?,?,?)",
-                  (name, hash_pw(secrets.token_urlsafe(24)), int(dsm_admin), "DSM account"))
+        d.execute("INSERT INTO users(username, pw_hash, admin, note, dsm_admin, dsm) VALUES (?,?,?,?,?,1)",
+                  (name, hash_pw(secrets.token_urlsafe(24)), int(dsm_admin), "DSM account", int(dsm_admin)))
         return get_user(name)
     if u["disabled"]:
         return None
+    if not u["dsm"]:
+        # a gallery user of the same name (e.g. the install wizard's administrator) is not this DSM account:
+        # it becomes the DSM account, keeping albums and groups but not its administrator right
+        d.execute("UPDATE users SET dsm=1, admin=?, dsm_admin=?, pw_hash=? WHERE username=?",
+                  (int(dsm_admin), int(dsm_admin), hash_pw(secrets.token_urlsafe(24)), u["username"]))
+        d.execute("DELETE FROM sessions WHERE username=?", (u["username"],))
+        return get_user(u["username"])
     if dsm_admin and not u["admin"]:
-        d.execute("UPDATE users SET admin=1 WHERE username=?", (u["username"],))
+        d.execute("UPDATE users SET admin=1, dsm_admin=1 WHERE username=?", (u["username"],))
+    elif not dsm_admin and u["dsm_admin"]:
+        d.execute("UPDATE users SET admin=0, dsm_admin=0 WHERE username=?", (u["username"],))
+        d.execute("DELETE FROM sessions WHERE username=?", (u["username"],))
     return get_user(u["username"])
 
 

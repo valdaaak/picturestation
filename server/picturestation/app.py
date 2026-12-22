@@ -78,6 +78,7 @@ EMPTY = {
 _fails = {}  # ip -> (pocet, od kedy)
 _fails_lock = threading.Lock()
 MAX_FAILS, FAIL_WINDOW = 10, 600
+DSM_VISITOR_FAILS = 3
 
 
 class ApiError(Exception):
@@ -358,7 +359,8 @@ def api_auth(ctx: Ctx):
             n, since = _fails.get(ip, (0, now))
             if now - since > FAIL_WINDOW:
                 n, since = 0, now
-            if n >= MAX_FAILS:
+            # with DSM accounts one visitor may use only part of the budget that protects DSM (dsm.FAIL_CAP)
+            if n >= (DSM_VISITOR_FAILS if dsm.ENABLED and config.current().is_main else MAX_FAILS):
                 return err(E_LOGIN_MAX)
         user = ctx.p.get("username", "")
         if dsm.ENABLED and config.current().is_main:
@@ -366,8 +368,7 @@ def api_auth(ctx: Ctx):
             if code in (E_LOGIN_OTP, E_LOGIN_DSM_DOWN, E_LOGIN_NOPRIV, E_LOGIN_DSM_ACCOUNT, E_LOGIN_MAX):
                 return err(code)  # not a wrong password: no strike against the visitor
             if code:
-                with _fails_lock:
-                    _fails[ip] = (n + 1, since)
+                _add_fail(ctx.req)
                 log.warning("failed DSM sign-in %r from %s", user, ip)
                 return err(code)
         else:

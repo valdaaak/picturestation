@@ -33,6 +33,7 @@ OK, BAD, DENIED, OTP_NEEDED, OTP_BAD, DISABLED, UNAVAILABLE, BUSY = (
     "ok", "bad", "denied", "otp", "otp_bad", "disabled", "unavailable", "busy")
 
 _fails = []  # times of wrong passwords sent to DSM
+_in_flight = 0  # sign-ins sent to DSM and not answered yet: each may still turn out wrong
 _lock = threading.Lock()
 
 
@@ -61,24 +62,54 @@ def _call(params: dict) -> dict:
         return json.loads(r.read())
 
 
-def _busy() -> bool:
+def _reserve() -> bool:
+    """Take a place within FAIL_CAP before asking DSM, so parallel wrong passwords cannot slip past it."""
+    global _in_flight
     now = time.time()
     with _lock:
         _fails[:] = [t for t in _fails if now - t < FAIL_WINDOW]
-        return len(_fails) >= FAIL_CAP
+        if len(_fails) + _in_flight >= FAIL_CAP:
+            return False
+        _in_flight += 1
+        return True
 
 
-def _failed():
+def _release(failed: bool):
+    global _in_flight
     with _lock:
-        _fails.append(time.time())
+        _in_flight -= 1
+        if failed:
+            _fails.append(time.time())
 
 
 def login(username: str, password: str, otp: str = ""):
     """(result, is_dsm_admin). result is one of the constants above."""
     if not username or not password:
         return BAD, False
-    if _busy():
+    if not _reserve():
         return BUSY, False
+    failed = False
+    try:
+        return _login(username, password, otp)
+    except _OtpFailed:
+        failed = True
+        return OTP_BAD, False
+    except _Failed:
+        failed = True
+        return BAD, False
+    finally:
+        _release(failed)
+
+
+class _Failed(Exception):
+    pass
+
+
+class _OtpFailed(_Failed):
+    pass
+
+
+def _login(username: str, password: str, otp: str):
     q = {"api": "SYNO.API.Auth", "version": "6", "method": "login", "account": username,
          "passwd": password, "format": "sid", "enable_syno_token": "yes"}
     if otp:
@@ -93,8 +124,7 @@ def login(username: str, password: str, otp: str = ""):
         if code == 403:
             return OTP_NEEDED, False
         if code == 404:
-            _failed()
-            return OTP_BAD, False
+            raise _OtpFailed()
         if code in (401, 408, 409, 410):  # disabled, password expired or must be changed in DSM
             return DISABLED, False
         if code == 407:
@@ -103,8 +133,7 @@ def login(username: str, password: str, otp: str = ""):
             return UNAVAILABLE, False
         if code != 400:
             log.warning("DSM sign-in for %r: error %s", username, code)
-        _failed()
-        return BAD, False
+        raise _Failed()
     d = a.get("data") or {}
     sid, token = d.get("sid", ""), d.get("synotoken", "")
     try:

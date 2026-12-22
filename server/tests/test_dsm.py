@@ -7,7 +7,8 @@ import shutil
 import sys
 import threading
 import urllib.parse
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 WORK = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "_test_dsm")
 shutil.rmtree(WORK, ignore_errors=True)
@@ -17,7 +18,8 @@ APP = "SYNO.SDS._ThirdParty.App.Picturestation"
 # fake DSM: name -> (password, may use the app, DSM admin, 2-step code)
 ACCOUNTS = {"eva": ("evino-heslo", True, False, ""), "jano": ("janovo-heslo", False, False, ""),
             "boss": ("bossovo-heslo", True, True, ""), "otp": ("otp-heslo", True, False, "123456"),
-            "stary": ("stare-heslo", True, False, "")}
+            "stary": ("stare-heslo", True, False, ""), "admin": ("dsm-admin-heslo", True, False, "")}
+SLOW = {"on": False}
 SEEN = {"login": 0, "logout": 0, "get_password": 0}
 
 
@@ -35,6 +37,8 @@ class DSM(BaseHTTPRequestHandler):
         out = {"success": False, "error": {"code": 101}}
         if q.get("api") == "SYNO.API.Auth" and q.get("method") == "login":
             SEEN["login"] += 1
+            if SLOW["on"]:
+                time.sleep(0.3)
             a = ACCOUNTS.get(q.get("account"))
             if q.get("account") == "stary":
                 out = {"success": False, "error": {"code": 410}}
@@ -63,7 +67,7 @@ class DSM(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-srv = HTTPServer(("127.0.0.1", 0), DSM)
+srv = ThreadingHTTPServer(("127.0.0.1", 0), DSM)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 os.environ.update(PICTURESTATION_ROOT=os.path.join(WORK, "photo"), PICTURESTATION_DATA=os.path.join(WORK, "data"),
                   PICTURESTATION_INDEX_INTERVAL="0", PICTURESTATION_AUTH="dsm", PICTURESTATION_DSM_APP=APP,
@@ -97,6 +101,9 @@ def code(r):
     return (r.get("error") or {}).get("code")
 
 
+# a gallery user from before (the install wizard's administrator) with the name of a DSM account
+store.db().execute("INSERT INTO users(username, pw_hash, admin, note) VALUES ('admin', ?, 1, 'wizard')",
+                   (store.hash_pw("lokalne-heslo"),))
 c = client()
 info = c.post(W + "info.php", data=dict(api="SYNO.PhotoStation.Info", method="getinfo", version="1")).json()
 check("info tells the page to sign in with DSM", info["data"].get("dsm_login") is True, info)
@@ -133,9 +140,45 @@ r = login(client("192.168.1.40"), "eva", "evino-heslo")
 check("account disabled in the gallery stays refused", code(r) == 407, r)
 store.db().execute("UPDATE users SET disabled=0 WHERE username='eva'")
 
-store.db().execute("UPDATE users SET admin=1 WHERE username='eva'")
+store.db().execute("UPDATE users SET admin=1, dsm_admin=0 WHERE username='eva'")
 login(client(), "eva", "evino-heslo")
 check("gallery admin rights of a non-DSM-admin stay", store.get_user("eva")["admin"] == 1)
+cb = client("192.168.1.50")
+login(cb, "boss", "bossovo-heslo")
+check("boss's admin right is marked as from DSM", store.get_user("boss")["dsm_admin"] == 1)
+ACCOUNTS["boss"] = ("bossovo-heslo", True, False, "")
+login(client("192.168.1.51"), "boss", "bossovo-heslo")
+check("DSM withdrew admin: gallery admin right gone", store.get_user("boss")["admin"] == 0)
+chk = cb.post(W + "auth.php", data=dict(api="SYNO.PhotoStation.Auth", method="checkauth", version="1")).json()
+check("and boss's other sign-ins ended", chk["data"]["username"] == "", chk)
+
+r = login(client("192.168.1.60"), "admin", "dsm-admin-heslo")
+u = store.get_user("admin")
+check("DSM 'admin' takes over the local 'admin' row", r.get("success") and u["dsm"] == 1, r)
+check("but not its administrator right (not admin in DSM)", u["admin"] == 0, dict(u))
+check("the old local password is gone", not store.check_pw("lokalne-heslo", u["pw_hash"]))
+
+# one visitor: at most DSM_VISITOR_FAILS wrong passwords, the rest of the budget stays for others
+dsm._fails.clear()
+before = SEEN["login"]
+cv = client("10.9.9.9")
+vc = [code(login(cv, "eva", "zle")) for _ in range(5)]
+check(f"one visitor sends at most {appmod.DSM_VISITOR_FAILS} to DSM", SEEN["login"] - before == appmod.DSM_VISITOR_FAILS,
+      (SEEN["login"] - before, vc))
+check("then that visitor gets 'too many'", vc[-1] == 410, vc)
+
+# parallel wrong passwords cannot slip past the cap
+dsm._fails.clear()
+SLOW["on"] = True
+before = SEEN["login"]
+out = []
+ths = [threading.Thread(target=lambda i=i: out.append(code(login(client(f"10.7.0.{i}"), "eva", "zle"))))
+       for i in range(12)]
+[t.start() for t in ths]
+[t.join() for t in ths]
+SLOW["on"] = False
+check(f"12 parallel wrong passwords: at most {dsm.FAIL_CAP} reach DSM", SEEN["login"] - before <= dsm.FAIL_CAP,
+      (SEEN["login"] - before, out))
 
 # wrong passwords: at most FAIL_CAP reach DSM within the window, whoever sends them
 dsm._fails.clear()
