@@ -87,7 +87,7 @@ walked = []
 for root, d, _f in os.walk(PHOTO):
     d[:] = [x for x in d if not ids.is_data_dir(os.path.join(root, x))]
     walked.append(os.path.relpath(root, PHOTO).replace(os.sep, "/"))
-check("walk skips data folders", sorted(walked) == [".", "album", "nested"], walked)
+check("walk skips data folders", sorted(walked) == [".", "album", "dir-named", "dir-named/picturestation.sqlite", "nested"], walked)
 
 print("CHYB", fails)
 sys.exit(1 if fails else 0)
