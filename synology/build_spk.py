@@ -18,8 +18,6 @@ import sys
 import tarfile
 import time
 
-from PIL import Image
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 SRC = os.path.join(HERE, "src")
@@ -49,6 +47,12 @@ def add_dir(tar, name):
 
 
 def png(size):
+    """The icon in this size: from src/icons (made once from the logo, so a build needs no Pillow)."""
+    path = os.path.join(SRC, "icons", f"icon_{size}.png")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return f.read()
+    from PIL import Image  # only to make a size that is not in src/icons yet
     im = Image.open(LOGO).convert("RGBA").resize((size, size), Image.LANCZOS)
     b = io.BytesIO()
     im.save(b, "PNG", optimize=True)

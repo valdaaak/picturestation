@@ -53,9 +53,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # only this repository's code runs here: no packages are installed (the icons are in synology/src/icons)
       - name: Build the package
         run: |
-          pip install --quiet pillow
           V="${GITHUB_REF_NAME#v}"
           python3 synology/build_spk.py --version "$V-1" \
             --image "ghcr.io/${{ github.repository_owner }}/picturestation:$V"
