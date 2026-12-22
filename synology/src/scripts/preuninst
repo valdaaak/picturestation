@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs before the package is removed, while DSM's links to its folders still exist (also during an upgrade,
+# where the uninstall wizard is not shown and nothing is deleted).
+# DSM keeps the package's var and etc folders when it uninstalls a package, so a reinstall finds the old
+# gallery. The uninstall wizard (WIZARD_UIFILES/uninstall_uifile) asks whether to delete them too.
+# The photos in the shared folder are never touched: only the package's own folders are emptied.
+[ "${SYNOPKG_PKG_STATUS:-}" = "UNINSTALL" ] || exit 0
+[ "${wizard_delete_data:-}" = "true" ] || exit 0
+[ -n "${SYNOPKG_PKGNAME:-}" ] || exit 0
+for d in "/var/packages/$SYNOPKG_PKGNAME/var" "/var/packages/$SYNOPKG_PKGNAME/etc"; do
+  # the trailing slash follows DSM's link to the folder; -delete never follows links inside it
+  [ -d "$d/" ] && find "$d/" -mindepth 1 -delete 2>/dev/null
+done
+exit 0

@@ -72,6 +72,11 @@ WIZARD_TEXT = {
                         "Photos you add to it later show up in the gallery on their own.",
         "share": "Shared folder with photos", "badshare": "Choose a shared folder, or type its name without slashes.",
         "upgrade_intro": "The gallery keeps showing the photos from this shared folder.",
+        "uninstall_step": "Gallery data",
+        "uninstall_intro": "Your photos in the shared folder are never deleted. The gallery's own data (users, "
+                           "albums' settings, thumbnails) stays unless you tick the box, so a reinstall finds "
+                           "the gallery as it was.",
+        "uninstall_delete": "Delete the gallery's data too",
     },
     "csy": {
         "step": "Správce galerie",
@@ -87,6 +92,11 @@ WIZARD_TEXT = {
                         "Fotky, které do ní později přidáte, se v galerii objeví samy.",
         "share": "Sdílená složka s fotkami", "badshare": "Vyberte sdílenou složku, nebo zadejte její název bez lomítek.",
         "upgrade_intro": "Galerie bude dál zobrazovat fotky z této sdílené složky.",
+        "uninstall_step": "Data galerie",
+        "uninstall_intro": "Vaše fotky ve sdílené složce se nikdy nemažou. Vlastní data galerie (uživatelé, "
+                           "nastavení alb, náhledy) zůstanou, pokud políčko nezaškrtnete, takže nová instalace "
+                           "najde galerii tak, jak byla.",
+        "uninstall_delete": "Smazat i data galerie",
     },
 }
 
@@ -147,6 +157,16 @@ J="${J%%@DEFAULT@*}$D${J#*@DEFAULT@}"
 printf '%s\n' "$J" > "$SYNOPKG_TEMP_LOGFILE"
 exit 0
 """
+
+
+def uninstall_wizard(lang):
+    """Uninstall wizard: keep or delete the gallery's data (scripts/preuninst does the deleting)."""
+    w = WIZARD_TEXT[lang]
+    return [{"step_title": w["uninstall_step"], "items": [
+        {"desc": w["uninstall_intro"]},
+        {"type": "multiselect", "subitems": [
+            {"key": "wizard_delete_data", "desc": w["uninstall_delete"], "defaultValue": False}]},
+    ]}]
 
 
 def install_script(default):
@@ -269,6 +289,10 @@ def build(a):
         add_dir(t, "WIZARD_UIFILES")
         add(t, "WIZARD_UIFILES/install_uifile.sh", text(install_script(share)), 0o755)
         add(t, "WIZARD_UIFILES/upgrade_uifile.sh", text(upgrade_script(share)), 0o755)
+        add(t, "WIZARD_UIFILES/uninstall_uifile",
+            text(json.dumps(uninstall_wizard("enu"), ensure_ascii=False, indent=2) + "\n"))
+        add(t, "WIZARD_UIFILES/uninstall_uifile_csy",
+            text(json.dumps(uninstall_wizard("csy"), ensure_ascii=False, indent=2) + "\n"))
         add_dir(t, "scripts")
         scripts = {n: os.path.join(SRC, "scripts", n) for n in os.listdir(os.path.join(SRC, "scripts"))}
         for n in ("preinst", "preuninst", "postuninst", "preupgrade", "postupgrade"):
