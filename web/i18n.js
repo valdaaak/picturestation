@@ -96,6 +96,7 @@ const I18N_SK = {
   "The content could not be loaded.": "Nepodarilo sa načítať obsah.",
   "Nothing to show.": "Nič na zobrazenie.",
   "Sign in": "Prihlásiť",
+  "Signing in\u2026": "Prihlasujem\u2026",
   "Nothing found.": "Nič sa nenašlo.",
   "The album is empty.": "Album je prázdny.",
   "Verification code": "Overovací kód",

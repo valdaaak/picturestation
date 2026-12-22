@@ -123,7 +123,13 @@ function showLogin(msg) {
 
 $("loginForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
+  const btn = ev.target.querySelector("button[type=submit]");
+  if (btn.disabled) return;
   const f = new FormData(ev.target);
+  // checking a Synology account takes a few seconds: show it, and don't let a second click send it again
+  btn.disabled = true;
+  btn.textContent = t("Signing in\u2026");
+  $("loginErr").textContent = "";
   try {
     const q = { username: f.get("username"), password: f.get("password") };
     if (!$("otpRow").hidden && f.get("otp_code")) q.otp_code = f.get("otp_code");
@@ -153,6 +159,9 @@ $("loginForm").addEventListener("submit", async (ev) => {
       return;
     }
     showLogin(msg);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t("Sign in");
   }
 });
 $("loginCancel").onclick = () => $("loginDlg").close();
