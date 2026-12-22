@@ -15,11 +15,15 @@ _DATA_TTL = 60
 
 def _is_sqlite(f: str) -> bool:
     """A real SQLite database, not just a file with that name."""
+    if os.path.isdir(f):
+        return False
     try:
         with open(f, "rb") as fh:
             return fh.read(16) == b"SQLite format 3\x00"
-    except OSError:
+    except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
         return False
+    except OSError:
+        return True  # there but unreadable: hide rather than show
 
 
 def is_data_dir(path: str) -> bool:

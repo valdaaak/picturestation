@@ -66,6 +66,22 @@ class Perm:
 
 
 check("cover of a data folder is None, no exception", media.cover("late", Perm()) is None)
+_real_open = open
+
+
+def _deny(f, *a, **k):
+    if f.endswith("unreadable" + os.sep + "picturestation.sqlite"):
+        raise PermissionError(f)
+    return _real_open(f, *a, **k)
+
+
+os.makedirs(os.path.join(PHOTO, "unreadable"))
+_real_open(os.path.join(PHOTO, "unreadable", "picturestation.sqlite"), "wb").close()
+os.makedirs(os.path.join(PHOTO, "dir-named", "picturestation.sqlite"))
+ids.open = _deny
+check("unreadable database hides folder", ids.is_data_dir(os.path.join(PHOTO, "unreadable")))
+del ids.open
+check("folder named like the database hides nothing", not ids.is_data_dir(os.path.join(PHOTO, "dir-named")))
 check("normal photo served", ids.abs_path("album/a.jpg").endswith("a.jpg"))
 walked = []
 for root, d, _f in os.walk(PHOTO):
