@@ -96,8 +96,9 @@ def scan_dir(rel: str):
     st = os.stat(p)
     with _lock:
         c = _dir_cache.get((config.current().name, rel))
-        if c and c[0] == st.st_mtime:
-            return c[1], c[2]
+    if c and c[0] == st.st_mtime:
+        # a data folder may appear in a subfolder without the parent's mtime changing
+        return [d for d in c[1] if not ids.is_data_dir(os.path.join(p, d["name"]))], c[2]
     dirs, files = [], []
     with os.scandir(p) as it:
         for e in it:
@@ -651,7 +652,7 @@ def cover(rel: str, perm, depth: int = 0):
     """Prva fotka/video v albume; ak nie je, hlada v podalbumoch (do hlbky 3)."""
     try:
         st = os.stat(ids.abs_path(rel))
-    except OSError:
+    except (OSError, ids.BadId):
         return None
     key = (config.current().name, rel, perm.username, perm.admin, frozenset(perm.unlocked), frozenset(perm.rules),
            frozenset(perm.forced))
@@ -677,7 +678,7 @@ def cover(rel: str, perm, depth: int = 0):
                     res = cover(d["rel"], perm, depth + 1)
                     if res:
                         break
-    except OSError:
+    except (OSError, ids.BadId):
         res = None
     with _lock:
         _cover_cache[key] = (st.st_mtime, res, time.time())

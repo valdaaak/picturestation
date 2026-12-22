@@ -13,12 +13,21 @@ _data_dirs = {}  # absolute path -> (checked at, is data folder)
 _DATA_TTL = 60
 
 
+def _is_sqlite(f: str) -> bool:
+    """A real SQLite database, not just a file with that name."""
+    try:
+        with open(f, "rb") as fh:
+            return fh.read(16) == b"SQLite format 3\x00"
+    except OSError:
+        return False
+
+
 def is_data_dir(path: str) -> bool:
     now = time.monotonic()
     c = _data_dirs.get(path)
     if c and now - c[0] < _DATA_TTL:
         return c[1]
-    hit = any(os.path.exists(os.path.join(path, m)) for m in DATA_MARKERS)
+    hit = any(_is_sqlite(os.path.join(path, m)) for m in DATA_MARKERS)
     if len(_data_dirs) > 5000:
         _data_dirs.clear()
     _data_dirs[path] = (now, hit)

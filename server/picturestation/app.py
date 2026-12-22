@@ -175,7 +175,7 @@ class Ctx:
 def _dir_mtime(rel: str) -> float:
     try:
         return os.stat(ids.abs_path(rel)).st_mtime
-    except OSError:
+    except (OSError, ids.BadId):
         return 0
 
 
