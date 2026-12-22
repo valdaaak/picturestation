@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs before the files are installed (also on an upgrade, where the wizard fields are not set).
+# The DSM wizard cannot compare the two password fields reliably, so check them here: on a mismatch or a short
+# password the install stops and DSM shows the message; nothing is installed and the user can try again.
+[ -n "${wizard_password+x}" ] || exit 0
+case "${SYNOPKG_DSM_LANGUAGE:-}" in
+  csy) MISMATCH="Hesla se neshodují. Spusťte instalaci znovu a zadejte stejné heslo dvakrát."
+       SHORT="Heslo musí mít alespoň 8 znaků. Spusťte instalaci znovu." ;;
+  *)   MISMATCH="The passwords do not match. Start the install again and enter the same password twice."
+       SHORT="The password must have at least 8 characters. Start the install again." ;;
+esac
+fail() {
+  [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ] && printf '%s\n' "$1" > "$SYNOPKG_TEMP_LOGFILE"
+  echo "$1" >&2
+  exit 1
+}
+[ "$wizard_password" = "${wizard_password2:-}" ] || fail "$MISMATCH"
+[ "${#wizard_password}" -ge 8 ] || fail "$SHORT"
+exit 0

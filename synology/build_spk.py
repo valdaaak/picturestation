@@ -140,8 +140,11 @@ exit 0
 def wizard(lang, default_share):
     w = WIZARD_TEXT[lang]
     # compare with the first password field; if DSM's form API differs, let it through (never block the install)
-    same = ("{try{var f=this.findParentByType('form');var o=f&&f.getForm().findField('wizard_password');"
-            "if(o&&o.getValue()!==arguments[0]){return '" + w["mismatch"] + "';}}catch(e){}return true;}")
+    # (the form lookup did not work on DSM 7.4; the DOM lookup is the fallback; preinst checks again anyway)
+    same = ("{try{var v=null,f=this.findParentByType&&this.findParentByType('form');"
+            "var o=f&&f.getForm().findField('wizard_password');if(o){v=o.getValue();}"
+            "if(v===null){var e=document.getElementsByName('wizard_password');if(e&&e.length){v=e[0].value;}}"
+            "if(v!==null&&v!==arguments[0]){return '" + w["mismatch"] + "';}}catch(e){}return true;}")
     return [{
         "step_title": w["step"],
         "items": [
