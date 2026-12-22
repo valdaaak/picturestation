@@ -6,6 +6,16 @@
 
 const I18N_SK = {
   "Photos": "Fotky",
+  "Welcome to Picturestation": "Vitaj v Picturestation",
+  "Create the administrator of this gallery. You will sign in with this name and password to manage users, albums and settings.":
+    "Vytvor správcu tejto galérie. Týmto menom a heslom sa budeš prihlasovať, keď budeš spravovať používateľov, albumy a nastavenia.",
+  "Gallery name": "Názov galérie",
+  "Administrator name": "Meno správcu",
+  "Password again": "Heslo znova",
+  "At least 8 characters.": "Aspoň 8 znakov.",
+  "Create the gallery": "Vytvoriť galériu",
+  "The passwords do not match.": "Heslá sa nezhodujú.",
+  "Something went wrong. Try again.": "Niečo sa pokazilo. Skús to znova.",
   "The gallery has been updated.": "Galéria bola aktualizovaná.",
   "Reload page": "Obnoviť stránku",
   "No date": "Bez dátumu",

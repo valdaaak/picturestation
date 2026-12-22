@@ -101,6 +101,22 @@
   </form>
 </dialog>
 
+<dialog id="setupDlg" class="setup">
+  <form id="setupForm">
+    <h2 data-t="Welcome to Picturestation">Welcome to Picturestation</h2>
+    <p class="muted" data-t="Create the administrator of this gallery. You will sign in with this name and password to manage users, albums and settings.">Create the administrator of this gallery.</p>
+    <label><span data-t="Language">Language</span>
+      <select id="setupLang"><option value="sk">Slovenčina</option><option value="en">English</option></select></label>
+    <label><span data-t="Gallery name">Gallery name</span> <input name="title" maxlength="100"></label>
+    <label><span data-t="Administrator name">Administrator name</span> <input name="username" value="admin" autocomplete="username" maxlength="64" required></label>
+    <label><span data-t="Password">Password</span> <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label><span data-t="Password again">Password again</span> <input name="password2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="muted" data-t="At least 8 characters.">At least 8 characters.</p>
+    <p class="err" id="setupErr" hidden></p>
+    <div class="row"><button type="submit" class="primary" data-t="Create the gallery">Create the gallery</button></div>
+  </form>
+</dialog>
+
 <footer class="site-foot" id="siteFoot">Picturestation · © 2026 Valderama</footer>
 
 <script src="i18n.js"></script>

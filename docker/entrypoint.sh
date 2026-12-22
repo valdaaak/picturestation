@@ -51,8 +51,9 @@ for CC in $(printf '%s' "${PICTURESTATION_GEONAMES_COUNTRIES:-}" | tr 'a-z,' 'A-
   rm -rf "$G.tmp"
 done
 
-# first administrator: PICTURESTATION_ADMIN_PASSWORD, otherwise a random password printed once
-if ! python3 -m picturestation.cli list | grep -v '^@' | grep -v '^ ' | grep -q .; then
+# first administrator: PICTURESTATION_ADMIN_PASSWORD, otherwise a random password printed once.
+# With PICTURESTATION_SETUP=wizard (Synology package) the owner creates it in the browser instead.
+if [ "${PICTURESTATION_SETUP:-}" != wizard ] && ! python3 -m picturestation.cli list | grep -v '^@' | grep -v '^ ' | grep -q .; then
   NAME=${PICTURESTATION_ADMIN_USER:-admin}
   PW=${PICTURESTATION_ADMIN_PASSWORD:-}
   if [ -z "$PW" ]; then

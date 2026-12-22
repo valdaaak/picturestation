@@ -1115,7 +1115,44 @@ async function loadInfo() {
   $("siteFoot").textContent = `Picturestation ${window.PS_RELEASE || ""} · © ${y > 2026 ? "2026–" + y : 2026} Valderama`;
 }
 
+// ---------- first start (Synology package): the owner creates the administrator ----------
+function showSetup() {
+  const d = $("setupDlg");
+  const f = $("setupForm");
+  $("setupLang").value = LANG;
+  f.title.value = t("Photos");
+  d.addEventListener("cancel", (ev) => ev.preventDefault());  // Esc must not skip the setup
+  d.showModal();
+  f.password.focus();
+}
+$("setupLang").onchange = () => {
+  try { localStorage.setItem("lang", $("setupLang").value); } catch (e) { /* jazyk ostane do obnovenia */ }
+  location.reload();
+};
+$("setupForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const fail = (msg) => { $("setupErr").textContent = msg; $("setupErr").hidden = false; };
+  if (f.password.value !== f.password2.value) { fail(t("The passwords do not match.")); return; }
+  const btn = f.querySelector("button[type=submit]");
+  btn.disabled = true;
+  try {
+    const r = await fetch((window.PS_BASE || "") + "/api/setup", {
+      method: "POST", headers: { "Content-Type": "application/json", "X-Lang": LANG },
+      body: JSON.stringify({ username: f.username.value.trim(), password: f.password.value,
+        title: f.title.value.trim(), language: $("setupLang").value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { fail(j.error || t("Something went wrong. Try again.")); btn.disabled = false; return; }
+    try { localStorage.setItem("lang", $("setupLang").value); } catch (e) { /* nic */ }
+    location.reload();
+  } catch (e) {
+    fail(t("Something went wrong. Try again."));
+    btn.disabled = false;
+  }
+});
+
 (async function init() {
+  if (window.PS_SETUP) { showSetup(); return; }
   await loadInfo();
   try {
     const a = await call("auth.php", "SYNO.PhotoStation.Auth", "checkauth");

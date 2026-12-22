@@ -16,7 +16,7 @@ from starlette.responses import RedirectResponse, Response, StreamingResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import admin, catalog, config, geo, i18n, ids, media, pairing, store, tvvideo
+from . import admin, catalog, config, geo, i18n, ids, media, pairing, setup, store, tvvideo
 
 log = logging.getLogger("picturestation.api")
 
@@ -1074,6 +1074,7 @@ async def index_page(req: Request):
     for f in ("i18n.js", "app.js", "admin.js", "style.css"):
         html = html.replace(f'"{f}"', f'"{f}?v={VERSION}"')
     lang = await run_in_threadpool(store.get_setting, "language", "auto")
+    setup_needed = await run_in_threadpool(setup.needed)
     if lang not in i18n.LANGS:
         lang = "auto"
     from . import __version__
@@ -1082,6 +1083,7 @@ async def index_page(req: Request):
     html = html.replace("</head>", f'<script>window.PS_VERSION="{VERSION}";window.PS_LANG="{lang}";'
                                    f'window.PS_RELEASE="{__version__}";'
                                    f'window.PS_BASE={base};window.PS_MAIN={"true" if g.is_main else "false"};'
+                                   f'window.PS_SETUP={"true" if setup_needed else "false"};'
                                    f'</script>\n</head>', 1)
     return HTMLResponse(html, headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff",
                                        "X-Frame-Options": "DENY"})
@@ -1141,6 +1143,7 @@ _routes = Starlette(routes=[
     Route("/api/share/{token}", share_api),
     Route("/api/tv/{op}", pairing.tv_api, methods=["POST", "OPTIONS"]),  # LG TV app pairing
     *admin.routes,
+    *setup.routes,  # first start: the owner creates the administrator (Synology package)
     # downloads for the apps (the Android APK, version.json for its updater): files put into DATA/app
     Mount("/app", app=StaticFiles(directory=APP_DIR, check_dir=False), name="app"),
     Mount("/", app=WebFiles(directory=WEB_DIR, html=True), name="web"),

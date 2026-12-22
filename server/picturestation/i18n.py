@@ -24,6 +24,8 @@ SK = {
     "Enter the album password.": "Zadaj heslo albumu.",
     "Password must have at least 8 characters.": "Heslo musí mať aspoň 8 znakov.",
     "Invalid name.": "Neplatné meno.",
+    "The gallery is already set up.": "Galéria je už nastavená.",
+    "Set up the gallery from a computer on your home network.": "Galériu nastav z počítača v domácej sieti.",
     "Such a user already exists.": "Taký používateľ už existuje.",
     "At least one administrator must remain.": "Aspoň jeden admin musí zostať.",
     "The last administrator cannot be disabled.": "Posledného admina nemožno zablokovať.",

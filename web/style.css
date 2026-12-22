@@ -322,3 +322,6 @@ dialog .row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6
 
 /* footer: version and author, on every page of every gallery */
 .site-foot { text-align: center; color: var(--muted); font-size: 12px; padding: 28px 16px calc(20px + env(safe-area-inset-bottom)); }
+dialog select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+dialog.setup { width: min(400px, 92vw); }
+dialog.setup .muted { margin: 0 0 14px; line-height: 1.45; }
