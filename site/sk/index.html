@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="sk" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picturestation: fotogaléria v štýle Photo Station pre Synology DSM 7</title>
+<meta name="description" content="Picturestation je bezplatná fotogaléria pre Synology DSM 7 na vlastnom serveri. Albumy s právami pre používateľov a skupiny, odkazy pre hostí, appka DS photo a appky pre Android, Android TV a telky LG.">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/img/favicon-180.png">
+<link rel="alternate" hreflang="sk" href="/sk/">
+<link rel="alternate" hreflang="en" href="/">
+<link rel="preload" href="/assets/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<meta property="og:title" content="Picturestation">
+<meta property="og:description" content="Fotogaléria v štýle Photo Station pre Synology DSM 7, na vlastnom serveri.">
+<meta property="og:image" content="/assets/img/viewer.webp">
+</head>
+<body>
+<a class="skip" href="#main">Preskočiť na obsah</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/sk/"><img src="/assets/img/mark.svg" alt="" width="34" height="34">Picturestation</a>
+    <nav aria-label="Hlavná">
+      <a class="opt" href="#features">Čo vie</a>
+      <a href="#install">Inštalácia</a>
+      <a class="opt" href="https://github.com/valdaaak/picturestation">GitHub</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div class="frame vf"><span class="vf-c"></span>
+        <div class="sun" aria-hidden="true"></div>
+        <h1>Fotogaléria, akú robila Photo Station.</h1>
+        <p class="lead">Synology v DSM 7 zrušil Photo Station. Picturestation je malý server, ktorý číta váš priečinok s fotkami a vracia to, čo chýba: albumy s právami pre používateľov a skupiny, odkazy pre hostí s heslom a appku DS photo. Navyše pridáva appky pre telky a mobily.</p>
+        <div class="actions">
+          <a class="btn primary" href="#install">Inštalovať</a>
+          <a class="btn ghost" href="https://github.com/valdaaak/picturestation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            Zdrojový kód na GitHube</a>
+        </div>
+        <svg class="horizon" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 104C180 104 300 104 420 104C540 104 600 30 700 30C800 30 870 98 1000 104"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap shot-hero">
+    <figure>
+      <img src="/assets/img/viewer.webp" width="1280" height="760" fetchpriority="high" alt="Prehliadač Picturestation s fotkou mora a panelom s dátumom, fotoaparátom, miestom, tagmi a komentármi.">
+    </figure>
+  </div>
+
+  <section id="why">
+    <div class="wrap intro">
+      <h2>Čo DSM 7 zobral</h2>
+      <div class="body">
+        <p>Photo Station bola galéria, cez ktorú mnohí majitelia Synology zdieľali fotky s rodinou a priateľmi. DSM 7 ju nahradil aplikáciou Synology Photos, ktorá fotky dobre triedi, ale zdieľa ich inak.</p>
+        <p>Picturestation beží vedľa vášho NAS v malom kontajneri alebo virtuálke, prípadne priamo na NAS v Container Manageri. Priečinok s fotkami len číta a žiadny súbor nezmení.</p>
+        <ul class="lacks">
+          <li>Práva na albumy pre skupiny, s povolenými a vylúčenými albumami, ako ich mala Photo Station.</li>
+          <li>Albumy pre hostí chránené heslom a odkazy na zdieľanie s platnosťou.</li>
+          <li>Appku DS photo, ktorá sa k Picturestation pripojí, ako keby to bola Photo Station 6.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <div class="wrap">
+      <h2>Čo dostanete</h2>
+      <dl class="flist">
+        <div><dt>Webovú galériu</dt><dd>Albumy, časovú os, vyhľadávanie, tagy, miesta, ľudí a inteligentné albumy. Po slovensky aj po anglicky, na počítači aj v mobile.</dd></div>
+        <div><dt>Práva ako v Photo Station</dt><dd>Používateľov a skupiny, prístup pre hostí, albumy s heslom, vylúčené albumy a odkazy na zdieľanie s dátumom platnosti.</dd></div>
+        <div><dt>Appku DS photo</dt><dd>Albumy, časová os, tagy a miesta, sťahovanie fotiek a prehrávanie videí v appke, ktorú už máte.</dd></div>
+        <div><dt>Telky a mobily</dt><dd>Appky pre Android, Android TV a telky LG. Telka sa spáruje kódom, nikto nepíše heslo ovládačom.</dd></div>
+        <div><dt>Ľudí a tagy zo Synology Photos</dt><dd>Rozpoznávanie tvárí ostáva v Synology Photos. Picturestation ukáže ľudí, ktorých ste tam pomenovali, aj tagy.</dd></div>
+        <div><dt>Fotky z iPhonu</dt><dd>HEIC s dátumom a miestom a Live Photos ako jednu položku, ktorej pohyb sa prehrá v prehliadači.</dd></div>
+        <div><dt>Osobné galérie</dt><dd>Súkromné galérie vedľa hlavnej, každá s vlastným priečinkom, používateľmi a adresou. Jedna aktualizácia platí pre všetky.</dd></div>
+        <div><dt>Len čítanie</dt><dd>Do vašich fotiek sa nikdy nezapisuje. Používatelia, práva, komentáre a náhľady sú v jednom vlastnom priečinku Picturestation.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="shots">
+    <div class="wrap">
+      <h2>Ako to vyzerá</h2>
+      <div class="grid">
+        <figure>
+          <div class="vf"><span class="vf-c"></span>
+            <img src="/assets/img/settings.webp" width="1280" height="760" loading="lazy" alt="Nastavenia galérie so záložkami pre používateľov, skupiny, hostí, zdieľania a presuny a so zoznamom obmedzení.">
+          </div>
+          <figcaption>V nastaveniach určíte, kto smie sťahovať originály, vidieť GPS a údaje fotoaparátu, komentovať a vyhľadávať.</figcaption>
+        </figure>
+        <div class="side">
+          <figure class="phone">
+            <div class="vf"><span class="vf-c"></span>
+              <img src="/assets/img/mobile-timeline.webp" width="780" height="1520" loading="lazy" alt="Časová os v mobile, fotky zoskupené podľa mesiacov.">
+            </div>
+            <figcaption>Časová os v mobile.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <figure class="wide">
+        <div class="vf"><span class="vf-c"></span>
+          <img src="/assets/img/collections.webp" width="1280" height="760" loading="lazy" alt="Zbierky: inteligentné albumy Abroad, Recent a Summer 2024, pod nimi tagy a miesta.">
+        </div>
+        <figcaption>Zbierky spájajú inteligentné albumy, tagy, miesta a ľudí.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="clients">
+    <div class="wrap">
+      <h2>Na každej obrazovke v dome</h2>
+      <div class="clist">
+        <div><h3>Prehliadač</h3><p>Celá galéria so všetkými nastaveniami, na počítači, tablete aj v mobile.</p></div>
+        <div><h3>DS photo</h3><p>Androidová appka od Synology, overená s verziou 3.12. Len na prezeranie, nahrávanie a úpravy sú odmietnuté.</p></div>
+        <div><h3>Android a Android TV</h3><p>Jedna appka pre mobily, tablety a telky od Androidu 8.0, s prezentáciou a videami. Inštaluje sa z APK.</p></div>
+        <div><h3>Telky LG</h3><p>Appka pre webOS 3.0 a novší, ovláda sa diaľkovým ovládačom. Inštaluje sa cez Developer Mode od LG.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="wrap">
+      <h2>Inštalácia</h2>
+      <p class="lead">Picturestation potrebuje prístup na čítanie k zdieľanému priečinku s fotkami. Vyberte, kde má bežať.</p>
+
+      <div class="tabs" role="tablist" aria-label="Kde inštalovať">
+        <button role="tab" id="t-pve" aria-controls="p-pve" aria-selected="true">Proxmox VE</button>
+        <button role="tab" id="t-deb" aria-controls="p-deb" aria-selected="false" tabindex="-1">Debian 13</button>
+        <button role="tab" id="t-dock" aria-controls="p-dock" aria-selected="false" tabindex="-1">Docker a Container Manager</button>
+      </div>
+
+      <div class="panel" id="p-pve" role="tabpanel" aria-labelledby="t-pve" tabindex="0">
+        <h3>Proxmox VE</h3>
+        <ol class="steps">
+          <li><p>V DSM zdieľajte priečinok <code>photo</code> cez NFS, <strong>len na čítanie</strong>, s voľbou <em>Map all users to admin</em>.</p></li>
+          <li><p>Ako root spustite v shelli hostiteľa Proxmox:</p>
+            <div class="code"><pre>bash -c "$(curl -fsSL https://raw.githubusercontent.com/valdaaak/picturestation/main/install/proxmox.sh)"</pre></div></li>
+          <li><p>Odpovedzte na štyri otázky: kontajner alebo virtuálka, názov hostiteľa, IP adresa a NFS export, napríklad <code>192.168.1.10:/volume1/photo</code>.</p></li>
+          <li><p>Otvorte vypísanú adresu a prihláste sa ako <code>admin</code> s vypísaným heslom.</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-deb" role="tabpanel" aria-labelledby="t-deb" tabindex="0" hidden>
+        <h3>Debian 13</h3>
+        <ol class="steps">
+          <li><p>Na ľubovoľnom stroji s Debianom 13, ako root:</p>
+            <div class="code"><pre>apt install git
+git clone https://github.com/valdaaak/picturestation.git /opt/picturestation-src
+sh /opt/picturestation-src/install/install.sh --nfs 192.168.1.10:/volume1/photo</pre></div></li>
+          <li><p>Prihláste sa ako <code>admin</code> s heslom, ktoré vypíše inštalátor.</p></li>
+          <li><p>Neskoršia aktualizácia:</p>
+            <div class="code"><pre>git -C /opt/picturestation-src pull
+sh /opt/picturestation-src/install/install.sh --update</pre></div></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-dock" role="tabpanel" aria-labelledby="t-dock" tabindex="0" hidden>
+        <h3>Docker a Synology Container Manager</h3>
+        <ol class="steps">
+          <li><p>Spustite image z GitHubu, s fotkami len na čítanie a s priečinkom na dáta:</p>
+            <div class="code"><pre>docker run -d --name picturestation --restart unless-stopped -p 8080:8080 \
+  -v /volume1/photo:/photos:ro -v /volume1/docker/picturestation:/data \
+  -e PUID=1026 -e PGID=100 ghcr.io/valdaaak/picturestation</pre></div></li>
+          <li><p>V Container Manageri môžete namiesto toho vytvoriť projekt v priečinku <code>docker/picturestation</code> a vložiť doň <a href="https://github.com/valdaaak/picturestation/blob/main/docker-compose.yml">docker-compose.yml</a>.</p></li>
+          <li><p>Heslo administrátora je v logu kontajnera a v súbore <code>/data/admin-password.txt</code>.</p></li>
+        </ol>
+      </div>
+
+      <p class="after">Ďalšie kroky, napríklad HTTPS s vlastnou doménou, ľudia zo Synology Photos, osobné galérie a prechod z Photo Station 6, sú v <a href="https://github.com/valdaaak/picturestation/blob/main/README.sk.md">slovenskom README</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/sk/"><img src="/assets/img/mark.svg" alt="" width="34" height="34">Picturestation</a>
+    <div>
+      <p>Slobodný softvér pod licenciou <a href="https://github.com/valdaaak/picturestation/blob/main/LICENSE">GPL-3.0-or-later</a>. Zmeny v jednotlivých verziách sú v <a href="https://github.com/valdaaak/picturestation/blob/main/CHANGELOG.md">changelogu</a>.</p>
+      <p>Picturestation nie je spojená so spoločnosťou Synology ani ňou podporovaná. Synology, DSM, Photo Station, DS photo a Synology Photos sú ochranné známky Synology Inc.</p>
+      <p>Názvy miest pochádzajú z <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+    </div>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
