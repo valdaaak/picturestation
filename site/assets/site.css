@@ -65,9 +65,12 @@ p { margin: 0 0 1em; }
 .top .wrap { display: flex; align-items: center; gap: 24px; padding-block: 18px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 700 1.25rem/1 var(--display); letter-spacing: .02em; }
 .brand img { width: 34px; height: 34px; }
-.brand .tld { display: inline-flex; align-items: center; margin-left: -12px; }  /* no flex gap before .eu */
-.brand .eu { display: inline-grid; place-items: center; width: 2.7em; height: 2.7em; margin-left: .12em; border-radius: 50%;
-  background: url(/assets/img/eu.svg) center / contain no-repeat; color: #ffcc00; font-size: .56em; letter-spacing: 0; }
+.brand .name { white-space: nowrap; }
+.brand .dot { color: var(--amber); }  /* the sun's amber from the mark */
+/* the .eu disc rides a little above the baseline, as the sun sits above the hill in the mark */
+.brand .eu { display: inline-grid; place-items: center; width: 2.6em; height: 2.6em; margin-left: .12em; border-radius: 50%;
+  vertical-align: .55em; margin-block: -1em;  /* centre a little above the letters' middle, line height unchanged */ background: url(/assets/img/eu.svg) center / contain no-repeat;
+  color: #ffcc00; font-size: .54em; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 .top nav { margin-left: auto; display: flex; gap: clamp(14px, 3vw, 28px); font: 400 1rem/1 var(--display); }
 .top nav a { text-decoration: none; color: var(--on-ink); padding-block: 6px; }
 .top nav a:hover { color: var(--paper); text-decoration: underline; }
@@ -184,6 +187,7 @@ code { font-family: var(--mono); font-size: .875em; }
 footer { padding-block: 48px 56px; font-size: .9375rem; color: var(--slate); }
 footer .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 48px; align-items: start; }
 footer .brand { color: var(--ink); }
+footer .brand .dot { color: inherit; }  /* amber is too faint on paper */
 footer p { max-width: 70ch; margin: 0 0 .6em; }
 
 /* ---------- Small screens ---------- */
