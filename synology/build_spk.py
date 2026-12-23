@@ -308,7 +308,7 @@ if __name__ == "__main__":
     p.add_argument("--share", default="photo", help="shared folder with the photos offered in the install wizard")
     p.add_argument("--port", type=int, default=8095)
     p.add_argument("--image", default="ghcr.io/valdaaak/picturestation:latest")
-    p.add_argument("--version", default="1.0.0-1")
+    p.add_argument("--version", default="1.0.1-1")
     p.add_argument("--out", default=os.path.join(HERE, "dist"))
     a = p.parse_args()
     a.title = a.title or a.name

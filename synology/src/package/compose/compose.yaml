@@ -10,8 +10,9 @@ services:
     image: @IMAGE@
     container_name: @PKG_LOWER@
     restart: unless-stopped
-    ports:
-      - "@PORT@:8080"
+    # the host's network: Container Manager's port mapping goes through docker-proxy, which hides every
+    # visitor behind the bridge's gateway, so the per-visitor sign-in limit would count everyone together
+    network_mode: host
     volumes:
       # the owner's shared folder with photos, read-only (DSM gives the package user read access to it)
       - /var/packages/@PKG@/etc/photos:/photos:ro
@@ -24,6 +25,9 @@ services:
       PGID: "${PGID:-1000}"
       PICTURESTATION_ROOT: /photos
       PICTURESTATION_DATA: /data
+      PICTURESTATION_PORT: "@PORT@"
+      # DSM on this NAS: the container shares the host's network
+      PICTURESTATION_DSM_URL: http://127.0.0.1:5000
       PICTURESTATION_TITLE: "Picturestation"
       # sign in with DSM accounts; who may use the app: Control Panel > User > Applications
       PICTURESTATION_AUTH: dsm

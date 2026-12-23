@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH. Every release is a git tag `vX.Y.Z`. The Docker image carries the same version.
 
+## 1.0.1 – 2026-12-23
+
+- Synology package: the gallery runs on the NAS's own network, so it sees each visitor's real address. Before, Container Manager's port forwarding showed every visitor under one address, and three failed sign-ins by one person locked everyone out for 10 minutes.
+- The install wizard, the gallery's message and the website say plainly that everyone needs the app allowed in DSM, administrators included, and where to allow it.
+
 ## 1.0.0 – 2026-12-22
 
 First stable release: Picturestation as a Synology package (Package Center source https://picturestation.eu/spk/), signing in with Synology accounts and personal galleries.
