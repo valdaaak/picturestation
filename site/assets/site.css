@@ -201,8 +201,9 @@ footer p { max-width: 70ch; margin: 0 0 .6em; }
   .top nav a.cup { padding: 6px 8px; }
   .flist { grid-template-columns: minmax(0, 1fr); }
   .clist { grid-template-columns: minmax(0, 1fr); }
-  .sun { top: auto; bottom: clamp(72px, 18vw, 110px); right: 28px; width: 72px; }
-  .hero .frame { padding-bottom: 120px; }
+  /* the sun rises over the hill below the buttons, never over them: the frame keeps room for both */
+  .sun { top: auto; bottom: 84px; right: 28px; width: 64px; }
+  .hero .frame { padding-bottom: 176px; }
   footer .wrap { grid-template-columns: minmax(0, 1fr); }
   .code pre { padding-right: 20px; padding-top: 52px; }
 }
