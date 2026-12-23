@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js" data-copy="Копировать" data-copied="Скопировано">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picturestation: фотогалерея в стиле Photo Station для Synology DSM 7</title>
+<meta name="description" content="Picturestation — бесплатная фотогалерея для Synology DSM 7 на собственном сервере. Альбомы с правами для пользователей и групп, гостевые ссылки, приложение DS photo и приложения для Android, Android TV и телевизоров LG.">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/img/favicon-180.png">
+<link rel="alternate" hreflang="en" href="/">
+<link rel="alternate" hreflang="cs" href="/cs/">
+<link rel="alternate" hreflang="da" href="/da/">
+<link rel="alternate" hreflang="de" href="/de/">
+<link rel="alternate" hreflang="es" href="/es/">
+<link rel="alternate" hreflang="fr" href="/fr/">
+<link rel="alternate" hreflang="it" href="/it/">
+<link rel="alternate" hreflang="hu" href="/hu/">
+<link rel="alternate" hreflang="nl" href="/nl/">
+<link rel="alternate" hreflang="nb" href="/no/">
+<link rel="alternate" hreflang="pl" href="/pl/">
+<link rel="alternate" hreflang="pt-BR" href="/pt-br/">
+<link rel="alternate" hreflang="pt-PT" href="/pt/">
+<link rel="alternate" hreflang="sk" href="/sk/">
+<link rel="alternate" hreflang="sv" href="/sv/">
+<link rel="alternate" hreflang="tr" href="/tr/">
+<link rel="alternate" hreflang="ru" href="/ru/">
+<link rel="alternate" hreflang="th" href="/th/">
+<link rel="alternate" hreflang="ja" href="/ja/">
+<link rel="alternate" hreflang="ko" href="/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="/zh-cn/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh-tw/">
+<link rel="alternate" hreflang="x-default" href="/">
+<link rel="preload" href="/assets/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=20261223d">
+<meta property="og:title" content="Picturestation">
+<meta property="og:description" content="Фотогалерея в стиле Photo Station для Synology DSM 7 на вашем собственном сервере.">
+<meta property="og:image" content="/assets/img/viewer.webp">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/ru/"><img src="/assets/img/mark.svg" alt="" width="34" height="34"><span class="name">Picturestation<span class="dot">.</span><span class="eu">eu</span></span></a>
+    <nav aria-label="Главное">
+      <a class="opt" href="#features">Возможности</a>
+      <a class="opt2" href="#install">Установка</a>
+      <a class="opt" href="https://github.com/valdaaak/picturestation">GitHub</a>
+      <details class="langs">
+        <summary aria-label="Язык: Русский"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3Z"/></svg><span class="lc">RU</span></summary>
+        <ul>
+          <li><a href="/" hreflang="en" lang="en">English</a></li>
+          <li><a href="/cs/" hreflang="cs" lang="cs">Čeština</a></li>
+          <li><a href="/da/" hreflang="da" lang="da">Dansk</a></li>
+          <li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li>
+          <li><a href="/es/" hreflang="es" lang="es">Español</a></li>
+          <li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li>
+          <li><a href="/it/" hreflang="it" lang="it">Italiano</a></li>
+          <li><a href="/hu/" hreflang="hu" lang="hu">Magyar</a></li>
+          <li><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a></li>
+          <li><a href="/no/" hreflang="nb" lang="nb">Norsk</a></li>
+          <li><a href="/pl/" hreflang="pl" lang="pl">Polski</a></li>
+          <li><a href="/pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li>
+          <li><a href="/pt/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a></li>
+          <li><a href="/sk/" hreflang="sk" lang="sk">Slovenčina</a></li>
+          <li><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></li>
+          <li><a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></li>
+          <li><a href="/ru/" hreflang="ru" lang="ru" aria-current="true">Русский</a></li>
+          <li><a href="/th/" hreflang="th" lang="th">ไทย</a></li>
+          <li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="/ko/" hreflang="ko" lang="ko">한국어</a></li>
+          <li><a href="/zh-cn/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+          <li><a href="/zh-tw/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></li>
+        </ul>
+      </details>
+      <a class="cup" href="https://paypal.me/valdaaak" aria-label="Угостить кофе"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg><span>Угостить кофе</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div class="frame vf"><span class="vf-c"></span>
+        <div class="sun" aria-hidden="true"></div>
+        <h1>Ваша фотогалерея, как в Photo Station.</h1>
+        <p class="lead">Synology убрала Photo Station в DSM 7. Picturestation — небольшой сервер, который читает папку с фотографиями и возвращает то, чего не стало: альбомы с правами для пользователей и групп, гостевые ссылки с паролем и приложение DS photo. Кроме того, он добавляет приложения для телевизоров и телефонов.</p>
+        <div class="actions">
+          <a class="btn primary" href="#install">Установить</a>
+          <a class="btn ghost" href="https://github.com/valdaaak/picturestation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            Исходный код на GitHub</a>
+        </div>
+        <svg class="horizon" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 104C180 104 300 104 420 104C540 104 600 30 700 30C800 30 870 98 1000 104"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap shot-hero">
+    <figure>
+      <img src="/assets/img/viewer.webp" width="1280" height="760" fetchpriority="high" alt="Просмотрщик Picturestation с фотографией моря и панелью с датой, камерой, местом, тегами и комментариями.">
+    </figure>
+  </div>
+
+  <section id="why">
+    <div class="wrap intro">
+      <h2>Что убрала DSM 7</h2>
+      <div class="body">
+        <p>Photo Station была галереей, через которую многие владельцы Synology делились фотографиями с семьёй и друзьями. В DSM 7 её заменило приложение Synology Photos, которое хорошо упорядочивает фотографии, но делится ими иначе.</p>
+        <p>Picturestation работает рядом с вашим NAS, в небольшом контейнере или виртуальной машине, либо в Container Manager на самом NAS. Он читает папку с фотографиями и никогда не изменяет файлы.</p>
+        <ul class="lacks">
+          <li>Права на альбомы для групп, с разрешёнными и исключёнными альбомами, как в Photo Station.</li>
+          <li>Гостевые альбомы, защищённые паролем, и ссылки общего доступа с ограниченным сроком действия.</li>
+          <li>Приложение DS photo, которое подключается к Picturestation так, будто это Photo Station 6.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <div class="wrap">
+      <h2>Что вы получаете</h2>
+      <dl class="flist">
+        <div><dt>Веб-галерея</dt><dd>Альбомы, хронология, поиск, теги, места, люди и умные альбомы. На английском и словацком, на компьютере или телефоне.</dd></div>
+        <div><dt>Права, как в Photo Station</dt><dd>Пользователи и группы, гостевой доступ, альбомы с паролем, исключённые альбомы и ссылки общего доступа с датой окончания.</dd></div>
+        <div><dt>Приложение DS photo</dt><dd>Просмотр альбомов, хронологии, тегов и мест, загрузка фотографий и воспроизведение видео в приложении, которое у вас уже есть.</dd></div>
+        <div><dt>Телевизоры и телефоны</dt><dd>Приложения для Android, Android TV и телевизоров LG. Телевизор привязывается по коду, поэтому никто не вводит пароль с пульта.</dd></div>
+        <div><dt>Люди и теги из Synology Photos</dt><dd>Распознавание лиц остаётся в Synology Photos. Picturestation показывает людей, которых вы там назвали, и их теги.</dd></div>
+        <div><dt>Фотографии с iPhone</dt><dd>Фотографии HEIC с датой и местом, а Live Photos — как один элемент, движение которого воспроизводится в просмотрщике.</dd></div>
+        <div><dt>Личные галереи</dt><dd>Частные галереи рядом с основной, у каждой своя папка, пользователи и адрес. Одно обновление охватывает все.</dd></div>
+        <div><dt>Только чтение</dt><dd>В ваши фотографии ничего не записывается. Пользователи, права, комментарии и миниатюры хранятся в одной собственной папке Picturestation.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="shots">
+    <div class="wrap">
+      <h2>Как это выглядит</h2>
+      <div class="grid">
+        <figure>
+          <div class="vf"><span class="vf-c"></span>
+            <img src="/assets/img/settings.webp" width="1280" height="760" loading="lazy" alt="Настройки галереи с вкладками пользователей, групп, гостей, общего доступа и перемещений и списком ограничений.">
+          </div>
+          <figcaption>В настройках задаётся, кто может скачивать оригиналы, видеть GPS или данные камеры, комментировать и искать.</figcaption>
+        </figure>
+        <div class="side">
+          <figure class="phone">
+            <div class="vf"><span class="vf-c"></span>
+              <img src="/assets/img/mobile-timeline.webp" width="780" height="1520" loading="lazy" alt="Хронология на телефоне, фотографии сгруппированы по месяцам.">
+            </div>
+            <figcaption>Хронология на телефоне.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <figure class="wide">
+        <div class="vf"><span class="vf-c"></span>
+          <img src="/assets/img/collections.webp" width="1280" height="760" loading="lazy" alt="Коллекции: умные альбомы Abroad, Recent и Summer 2024, затем теги и места.">
+        </div>
+        <figcaption>Коллекции объединяют умные альбомы, теги, места и людей.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="clients">
+    <div class="wrap">
+      <h2>На каждом экране в доме</h2>
+      <div class="clist">
+        <div><h3>Браузер</h3><p>Полная галерея со всеми настройками, на компьютере, планшете или телефоне.</p></div>
+        <div><h3>DS photo</h3><p>Android-приложение Synology, проверено с версией 3.12. Только просмотр: загрузка и правка отклоняются.</p></div>
+        <div><h3>Android и Android TV</h3><p>Одно приложение для телефонов, планшетов и телевизоров с Android 8.0, со слайд-шоу и видео. Устанавливается из APK.</p></div>
+        <div><h3>Телевизоры LG</h3><p>Приложение для webOS 3.0 и новее, управляется пультом. Устанавливается через Developer Mode от LG.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="wrap">
+      <h2>Установка</h2>
+      <p class="lead">Picturestation нужен доступ на чтение к общей папке с фотографиями. Выберите, где он будет работать.</p>
+
+      <div class="tabs" role="tablist" aria-label="Где установить">
+        <button role="tab" id="t-syno" aria-controls="p-syno" aria-selected="true">Synology (Центр пакетов)</button>
+        <button role="tab" id="t-pve" aria-controls="p-pve" aria-selected="false" tabindex="-1">Proxmox VE</button>
+        <button role="tab" id="t-deb" aria-controls="p-deb" aria-selected="false" tabindex="-1">Debian 13</button>
+        <button role="tab" id="t-dock" aria-controls="p-dock" aria-selected="false" tabindex="-1">Docker и Container Manager</button>
+      </div>
+
+      <div class="panel" id="p-syno" role="tabpanel" aria-labelledby="t-syno" tabindex="0">
+        <h3>Synology DSM 7.2 или новее</h3>
+        <ol class="steps">
+          <li><p>Установите <strong>Container Manager</strong> из Центра пакетов. В Центре пакетов, в разделе Настройки, Общие, установите уровень доверия <em>Любой издатель</em>.</p></li>
+          <li><p>В Центре пакетов, в разделе Настройки, Источники пакетов, добавьте этот адрес:</p>
+            <div class="code"><pre>https://picturestation.eu/spk/</pre></div></li>
+          <li><p>Установите <strong>Picturestation</strong> из раздела Сообщество. Мастер спросит название галереи и общую папку с фотографиями; галерея только читает их.</p></li>
+          <li><p>Разрешите галерею себе и всем, кто будет ею пользоваться, включая администраторов DSM: Панель управления &gt; Пользователь и группа &gt; (пользователь) &gt; Изменить &gt; Приложения &gt; Picturestation &gt; Разрешить. Затем войдите со своей учётной записью Synology; разрешённые администраторы DSM управляют галереей. Каждый, у кого в домашней папке есть папка <code>Photos</code>, также получает личную галерею.</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-pve" role="tabpanel" aria-labelledby="t-pve" tabindex="0" hidden>
+        <h3>Proxmox VE</h3>
+        <ol class="steps">
+          <li><p>В DSM откройте общий доступ к папке <code>photo</code> по NFS, <strong>только для чтения</strong>, с параметром <em>Map all users to admin</em>.</p></li>
+          <li><p>Выполните это от имени root в оболочке хоста Proxmox:</p>
+            <div class="code"><pre>bash -c "$(curl -fsSL https://raw.githubusercontent.com/valdaaak/picturestation/main/install/proxmox.sh)"</pre></div></li>
+          <li><p>Ответьте на четыре вопроса: контейнер или виртуальная машина, имя хоста, IP-адрес и экспорт NFS, например <code>192.168.1.10:/volume1/photo</code>.</p></li>
+          <li><p>Откройте выведенный адрес и войдите как <code>admin</code> с выведенным паролем.</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-deb" role="tabpanel" aria-labelledby="t-deb" tabindex="0" hidden>
+        <h3>Debian 13</h3>
+        <ol class="steps">
+          <li><p>На любой машине с Debian 13, от имени root:</p>
+            <div class="code"><pre>apt install git
+git clone https://github.com/valdaaak/picturestation.git /opt/picturestation-src
+sh /opt/picturestation-src/install/install.sh --nfs 192.168.1.10:/volume1/photo</pre></div></li>
+          <li><p>Войдите как <code>admin</code> с паролем, который выведет установщик.</p></li>
+          <li><p>Для последующего обновления:</p>
+            <div class="code"><pre>git -C /opt/picturestation-src pull
+sh /opt/picturestation-src/install/install.sh --update</pre></div></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-dock" role="tabpanel" aria-labelledby="t-dock" tabindex="0" hidden>
+        <h3>Docker и Synology Container Manager</h3>
+        <ol class="steps">
+          <li><p>Запустите образ с GitHub, с фотографиями только для чтения и папкой для его данных:</p>
+            <div class="code"><pre>docker run -d --name picturestation --restart unless-stopped -p 8080:8080 \
+  -v /volume1/photo:/photos:ro -v /volume1/docker/picturestation:/data \
+  -e PUID=1026 -e PGID=100 ghcr.io/valdaaak/picturestation</pre></div></li>
+          <li><p>Вместо этого в Container Manager можно создать проект в папке <code>docker/picturestation</code> и вставить <a href="https://github.com/valdaaak/picturestation/blob/main/docker-compose.yml">docker-compose.yml</a>.</p></li>
+          <li><p>Пароль администратора есть в журнале контейнера и в файле <code>/data/admin-password.txt</code>.</p></li>
+        </ol>
+      </div>
+
+      <p class="after">Дальнейшие шаги, например HTTPS с собственным доменом, люди из Synology Photos, личные галереи и переход с Photo Station 6, описаны в <a href="https://github.com/valdaaak/picturestation#readme">README</a> (на английском).</p>
+      <p class="coffee">Picturestation бесплатен. Если он экономит вам время, вы можете угостить меня кофе.
+        <a class="btn ghost" href="https://paypal.me/valdaaak"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>Угостить кофе</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/ru/"><img src="/assets/img/mark.svg" alt="" width="34" height="34"><span class="name">Picturestation<span class="dot">.</span><span class="eu">eu</span></span></a>
+    <div>
+      <p>Свободное программное обеспечение по лицензии <a href="https://github.com/valdaaak/picturestation/blob/main/LICENSE">GPL-3.0-or-later</a>. Изменения в каждом выпуске описаны в <a href="https://github.com/valdaaak/picturestation/blob/main/CHANGELOG.md">журнале изменений</a>.</p>
+      <p>Picturestation не связан с Synology и не одобрен ею. Synology, DSM, Photo Station, DS photo и Synology Photos — товарные знаки Synology Inc.</p>
+      <p>Названия мест взяты из <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+      <p>Picturestation бесплатен. Если он вам нравится, <a href="https://paypal.me/valdaaak">угостите меня кофе</a>.</p>
+    </div>
+  </div>
+</footer>
+<script src="/assets/site.js?v=20261223d" defer></script>
+</body>
+</html>

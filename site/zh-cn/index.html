@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" class="no-js" data-copy="复制" data-copied="已复制">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picturestation：适用于 Synology DSM 7 的 Photo Station 风格图库</title>
+<meta name="description" content="Picturestation 是适用于 Synology DSM 7 的免费自托管照片图库。提供按用户和群组设置权限的相册、访客链接、DS photo 应用，以及适用于 Android、Android TV 和 LG 电视的应用。">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/img/favicon-180.png">
+<link rel="alternate" hreflang="en" href="/">
+<link rel="alternate" hreflang="cs" href="/cs/">
+<link rel="alternate" hreflang="da" href="/da/">
+<link rel="alternate" hreflang="de" href="/de/">
+<link rel="alternate" hreflang="es" href="/es/">
+<link rel="alternate" hreflang="fr" href="/fr/">
+<link rel="alternate" hreflang="it" href="/it/">
+<link rel="alternate" hreflang="hu" href="/hu/">
+<link rel="alternate" hreflang="nl" href="/nl/">
+<link rel="alternate" hreflang="nb" href="/no/">
+<link rel="alternate" hreflang="pl" href="/pl/">
+<link rel="alternate" hreflang="pt-BR" href="/pt-br/">
+<link rel="alternate" hreflang="pt-PT" href="/pt/">
+<link rel="alternate" hreflang="sk" href="/sk/">
+<link rel="alternate" hreflang="sv" href="/sv/">
+<link rel="alternate" hreflang="tr" href="/tr/">
+<link rel="alternate" hreflang="ru" href="/ru/">
+<link rel="alternate" hreflang="th" href="/th/">
+<link rel="alternate" hreflang="ja" href="/ja/">
+<link rel="alternate" hreflang="ko" href="/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="/zh-cn/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh-tw/">
+<link rel="alternate" hreflang="x-default" href="/">
+<link rel="preload" href="/assets/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=20261223d">
+<meta property="og:title" content="Picturestation">
+<meta property="og:description" content="适用于 Synology DSM 7 的 Photo Station 风格照片图库，运行在您自己的服务器上。">
+<meta property="og:image" content="/assets/img/viewer.webp">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/zh-cn/"><img src="/assets/img/mark.svg" alt="" width="34" height="34"><span class="name">Picturestation<span class="dot">.</span><span class="eu">eu</span></span></a>
+    <nav aria-label="主导航">
+      <a class="opt" href="#features">功能</a>
+      <a class="opt2" href="#install">安装</a>
+      <a class="opt" href="https://github.com/valdaaak/picturestation">GitHub</a>
+      <details class="langs">
+        <summary aria-label="语言: 简体中文"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3Z"/></svg><span class="lc">ZH-CN</span></summary>
+        <ul>
+          <li><a href="/" hreflang="en" lang="en">English</a></li>
+          <li><a href="/cs/" hreflang="cs" lang="cs">Čeština</a></li>
+          <li><a href="/da/" hreflang="da" lang="da">Dansk</a></li>
+          <li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li>
+          <li><a href="/es/" hreflang="es" lang="es">Español</a></li>
+          <li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li>
+          <li><a href="/it/" hreflang="it" lang="it">Italiano</a></li>
+          <li><a href="/hu/" hreflang="hu" lang="hu">Magyar</a></li>
+          <li><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a></li>
+          <li><a href="/no/" hreflang="nb" lang="nb">Norsk</a></li>
+          <li><a href="/pl/" hreflang="pl" lang="pl">Polski</a></li>
+          <li><a href="/pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li>
+          <li><a href="/pt/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a></li>
+          <li><a href="/sk/" hreflang="sk" lang="sk">Slovenčina</a></li>
+          <li><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></li>
+          <li><a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></li>
+          <li><a href="/ru/" hreflang="ru" lang="ru">Русский</a></li>
+          <li><a href="/th/" hreflang="th" lang="th">ไทย</a></li>
+          <li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="/ko/" hreflang="ko" lang="ko">한국어</a></li>
+          <li><a href="/zh-cn/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li>
+          <li><a href="/zh-tw/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></li>
+        </ul>
+      </details>
+      <a class="cup" href="https://paypal.me/valdaaak" aria-label="请我喝杯咖啡"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg><span>请我喝杯咖啡</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div class="frame vf"><span class="vf-c"></span>
+        <div class="sun" aria-hidden="true"></div>
+        <h1>您的照片图库，就像 Photo Station 那样。</h1>
+        <p class="lead">Synology 在 DSM 7 中取消了 Photo Station。Picturestation 是一个读取照片文件夹的小型服务器，找回了缺失的功能：按用户和群组设置权限的相册、带密码的访客链接，以及 DS photo 应用。它还增加了电视和手机应用。</p>
+        <div class="actions">
+          <a class="btn primary" href="#install">安装</a>
+          <a class="btn ghost" href="https://github.com/valdaaak/picturestation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            GitHub 上的源代码</a>
+        </div>
+        <svg class="horizon" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 104C180 104 300 104 420 104C540 104 600 30 700 30C800 30 870 98 1000 104"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap shot-hero">
+    <figure>
+      <img src="/assets/img/viewer.webp" width="1280" height="760" fetchpriority="high" alt="Picturestation 查看器，显示一张海边照片，以及包含日期、相机、地点、标签和评论的面板。">
+    </figure>
+  </div>
+
+  <section id="why">
+    <div class="wrap intro">
+      <h2>DSM 7 拿走了什么</h2>
+      <div class="body">
+        <p>Photo Station 曾是许多 Synology 用户与家人和朋友共享照片的图库。DSM 7 用 Synology Photos 取代了它。Synology Photos 整理照片很出色，但共享方式不同。</p>
+        <p>Picturestation 运行在 NAS 旁边的小型容器或虚拟机中，也可以运行在 NAS 本身的 Container Manager 中。它只读取照片文件夹，从不修改任何文件。</p>
+        <ul class="lacks">
+          <li>与 Photo Station 一样的群组相册权限，可设置允许的相册和排除的相册。</li>
+          <li>受密码保护的访客相册，以及会过期的共享链接。</li>
+          <li>DS photo 应用，它会像连接 Photo Station 6 一样连接 Picturestation。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <div class="wrap">
+      <h2>功能一览</h2>
+      <dl class="flist">
+        <div><dt>网页图库</dt><dd>相册、时间轴、搜索、标签、地点、人物和智能相册。提供英语和斯洛伐克语界面，可在电脑或手机上使用。</dd></div>
+        <div><dt>与 Photo Station 相同的权限</dt><dd>用户和群组、访客访问、带密码的相册、排除的相册，以及带有效期的共享链接。</dd></div>
+        <div><dt>DS photo 应用</dt><dd>在您已有的应用中浏览相册、时间轴、标签和地点，下载照片并播放视频。</dd></div>
+        <div><dt>电视和手机</dt><dd>适用于 Android、Android TV 和 LG 电视的应用。电视通过代码配对，无需用遥控器输入密码。</dd></div>
+        <div><dt>来自 Synology Photos 的人物和标签</dt><dd>人脸识别仍在 Synology Photos 中进行。Picturestation 显示您在那里命名的人物及其标签。</dd></div>
+        <div><dt>iPhone 照片</dt><dd>带日期和地点的 HEIC 照片，以及作为单个项目显示、可在查看器中播放动态效果的 Live Photos。</dd></div>
+        <div><dt>个人图库</dt><dd>主图库之外的私人图库，各有自己的文件夹、用户和地址。一次更新即可涵盖所有图库。</dd></div>
+        <div><dt>只读</dt><dd>从不写入您的照片。用户、权限、评论和缩略图都保存在 Picturestation 专用的一个文件夹中。</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="shots">
+    <div class="wrap">
+      <h2>界面预览</h2>
+      <div class="grid">
+        <figure>
+          <div class="vf"><span class="vf-c"></span>
+            <img src="/assets/img/settings.webp" width="1280" height="760" loading="lazy" alt="图库设置，包含用户、群组、访客、共享和移动选项卡，以及限制列表。">
+          </div>
+          <figcaption>在设置中决定谁可以下载原图、查看 GPS 或相机信息、发表评论或搜索。</figcaption>
+        </figure>
+        <div class="side">
+          <figure class="phone">
+            <div class="vf"><span class="vf-c"></span>
+              <img src="/assets/img/mobile-timeline.webp" width="780" height="1520" loading="lazy" alt="手机上的时间轴，照片按月分组。">
+            </div>
+            <figcaption>手机上的时间轴。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <figure class="wide">
+        <div class="vf"><span class="vf-c"></span>
+          <img src="/assets/img/collections.webp" width="1280" height="760" loading="lazy" alt="收藏：智能相册 Abroad、Recent 和 Summer 2024，下方是标签和地点。">
+        </div>
+        <figcaption>收藏汇集了智能相册、标签、地点和人物。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="clients">
+    <div class="wrap">
+      <h2>家中的每块屏幕</h2>
+      <div class="clist">
+        <div><h3>浏览器</h3><p>在电脑、平板电脑或手机上使用完整的图库及其全部设置。</p></div>
+        <div><h3>DS photo</h3><p>Synology 的 Android 应用，已在 3.12 版上测试。仅供查看：上传和编辑会被拒绝。</p></div>
+        <div><h3>Android 和 Android TV</h3><p>一个应用适用于 Android 8.0 及以上版本的手机、平板电脑和电视，支持幻灯片放映和视频。通过 APK 安装。</p></div>
+        <div><h3>LG 电视</h3><p>适用于 webOS 3.0 及更高版本的应用，用遥控器操作。通过 LG 的开发者模式安装。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="wrap">
+      <h2>安装</h2>
+      <p class="lead">Picturestation 需要对照片共享文件夹的读取权限。请选择运行位置。</p>
+
+      <div class="tabs" role="tablist" aria-label="安装位置">
+        <button role="tab" id="t-syno" aria-controls="p-syno" aria-selected="true">Synology（套件中心）</button>
+        <button role="tab" id="t-pve" aria-controls="p-pve" aria-selected="false" tabindex="-1">Proxmox VE</button>
+        <button role="tab" id="t-deb" aria-controls="p-deb" aria-selected="false" tabindex="-1">Debian 13</button>
+        <button role="tab" id="t-dock" aria-controls="p-dock" aria-selected="false" tabindex="-1">Docker 和 Container Manager</button>
+      </div>
+
+      <div class="panel" id="p-syno" role="tabpanel" aria-labelledby="t-syno" tabindex="0">
+        <h3>Synology DSM 7.2 或更高版本</h3>
+        <ol class="steps">
+          <li><p>从套件中心安装 <strong>Container Manager</strong>。在套件中心的“设置”&gt;“常规”中，将信任层级设为 <em>任何发行者</em>。</p></li>
+          <li><p>在套件中心的“设置”&gt;“套件来源”中，添加以下地址：</p>
+            <div class="code"><pre>https://picturestation.eu/spk/</pre></div></li>
+          <li><p>从“社群”部分安装 <strong>Picturestation</strong>。向导会询问图库名称和存放照片的共享文件夹；它只会读取这些照片。</p></li>
+          <li><p>为您自己以及其他需要使用图库的用户（包括 DSM 管理员）允许该图库：控制面板 &gt; 用户与群组 &gt;（用户）&gt; 编辑 &gt; 应用程序 &gt; Picturestation &gt; 允许。然后使用您的 Synology 帐户登录；被允许的 DSM 管理员负责管理图库。主目录中有 <code>Photos</code> 文件夹的用户还会获得个人图库。</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-pve" role="tabpanel" aria-labelledby="t-pve" tabindex="0" hidden>
+        <h3>Proxmox VE</h3>
+        <ol class="steps">
+          <li><p>在 DSM 中通过 NFS 共享 <code>photo</code> 文件夹，设为<strong>只读</strong>，并选择 <em>Map all users to admin</em>。</p></li>
+          <li><p>在 Proxmox 主机的 Shell 中以 root 身份运行：</p>
+            <div class="code"><pre>bash -c "$(curl -fsSL https://raw.githubusercontent.com/valdaaak/picturestation/main/install/proxmox.sh)"</pre></div></li>
+          <li><p>回答四个问题：容器还是虚拟机、主机名、IP 地址和 NFS 导出，例如 <code>192.168.1.10:/volume1/photo</code>。</p></li>
+          <li><p>打开它显示的地址，使用它显示的密码以 <code>admin</code> 身份登录。</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-deb" role="tabpanel" aria-labelledby="t-deb" tabindex="0" hidden>
+        <h3>Debian 13</h3>
+        <ol class="steps">
+          <li><p>在任意 Debian 13 机器上，以 root 身份：</p>
+            <div class="code"><pre>apt install git
+git clone https://github.com/valdaaak/picturestation.git /opt/picturestation-src
+sh /opt/picturestation-src/install/install.sh --nfs 192.168.1.10:/volume1/photo</pre></div></li>
+          <li><p>使用安装程序显示的密码以 <code>admin</code> 身份登录。</p></li>
+          <li><p>以后更新：</p>
+            <div class="code"><pre>git -C /opt/picturestation-src pull
+sh /opt/picturestation-src/install/install.sh --update</pre></div></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-dock" role="tabpanel" aria-labelledby="t-dock" tabindex="0" hidden>
+        <h3>Docker 和 Synology Container Manager</h3>
+        <ol class="steps">
+          <li><p>运行 GitHub 上的镜像，照片以只读方式挂载，并为其数据指定一个文件夹：</p>
+            <div class="code"><pre>docker run -d --name picturestation --restart unless-stopped -p 8080:8080 \
+  -v /volume1/photo:/photos:ro -v /volume1/docker/picturestation:/data \
+  -e PUID=1026 -e PGID=100 ghcr.io/valdaaak/picturestation</pre></div></li>
+          <li><p>在 Container Manager 中，改为在文件夹 <code>docker/picturestation</code> 中创建项目，并粘贴 <a href="https://github.com/valdaaak/picturestation/blob/main/docker-compose.yml">docker-compose.yml</a>。</p></li>
+          <li><p>管理员密码位于容器日志和 <code>/data/admin-password.txt</code> 中。</p></li>
+        </ol>
+      </div>
+
+      <p class="after">后续步骤，例如使用自己的域名启用 HTTPS、来自 Synology Photos 的人物、个人图库以及从 Photo Station 6 迁移，请参阅 <a href="https://github.com/valdaaak/picturestation#readme">README</a>（英文）。</p>
+      <p class="coffee">Picturestation 是免费的。如果它为您节省了时间，欢迎请我喝杯咖啡。
+        <a class="btn ghost" href="https://paypal.me/valdaaak"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>请我喝杯咖啡</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/zh-cn/"><img src="/assets/img/mark.svg" alt="" width="34" height="34"><span class="name">Picturestation<span class="dot">.</span><span class="eu">eu</span></span></a>
+    <div>
+      <p>基于 <a href="https://github.com/valdaaak/picturestation/blob/main/LICENSE">GPL-3.0-or-later</a> 的自由软件。每个版本的更改见<a href="https://github.com/valdaaak/picturestation/blob/main/CHANGELOG.md">更新日志</a>。</p>
+      <p>Picturestation 与 Synology 无关联，也未获得 Synology 认可。Synology、DSM、Photo Station、DS photo 和 Synology Photos 是 Synology Inc. 的商标。</p>
+      <p>地名来自 <a href="https://www.geonames.org/">GeoNames</a>（CC BY 4.0）。</p>
+      <p>Picturestation 是免费的。如果您喜欢，<a href="https://paypal.me/valdaaak">请我喝杯咖啡</a>。</p>
+    </div>
+  </div>
+</footer>
+<script src="/assets/site.js?v=20261223d" defer></script>
+</body>
+</html>

@@ -77,6 +77,23 @@ p { margin: 0 0 1em; }
 .top nav a.cup { display: inline-flex; align-items: center; gap: 7px; margin-block: -2px; padding: 6px 12px; border: 1px solid var(--amber); border-radius: 999px; color: var(--amber); }
 .top nav a.cup:hover { background: var(--amber); color: var(--ink); text-decoration: none; }
 .top nav a.cup svg { width: 16px; height: 16px; }
+/* translated coffee labels are long: below desktop width the cup stands alone */
+@media (max-width: 1060px) { .top nav a.cup span { display: none; } .top nav a.cup { padding: 6px 8px; } }
+@media (max-width: 760px) { .top nav a.opt { display: none; } }
+/* the language menu: a globe and the current language, opening a list of every language in its own name */
+.top nav { align-items: center; }
+.langs { position: relative; font: 400 1rem/1 var(--display); }
+.langs summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; padding-block: 6px; cursor: pointer; color: var(--on-ink); }
+.langs summary::-webkit-details-marker { display: none; }
+.langs summary:hover, .langs[open] summary { color: var(--paper); }
+.langs summary svg { width: 17px; height: 17px; flex-shrink: 0; }
+.langs ul { position: absolute; right: 0; top: calc(100% + 12px); z-index: 20; margin: 0; padding: 8px; list-style: none;
+  width: max-content; columns: 2; column-gap: 4px; background: var(--ink-soft); border: 1px solid #33405e; border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .4); }
+.langs li { break-inside: avoid; }
+.top nav .langs ul a { display: block; padding: 9px 12px; border-radius: 6px; white-space: nowrap; }
+.top nav .langs ul a:hover { background: var(--ink); text-decoration: none; }
+.top nav .langs ul a[aria-current] { color: var(--amber); }
 
 /* ---------- Hero ---------- */
 .hero { background: var(--ink); color: var(--paper); padding-bottom: clamp(140px, 22vw, 280px); overflow: hidden; }
@@ -199,6 +216,11 @@ footer p { max-width: 70ch; margin: 0 0 .6em; }
   .top nav a.opt { display: none; }
   .top nav a.cup span { display: none; }
   .top nav a.cup { padding: 6px 8px; }
+  /* on a phone the list spans the screen under the header, wherever the globe sits */
+  .langs { position: static; }
+  .langs ul { left: 12px; right: 12px; top: calc(100% + 4px); width: auto; }
+  .top nav .langs ul a { white-space: normal; padding: 8px 10px; }
+  .top .wrap { position: relative; }
   .flist { grid-template-columns: minmax(0, 1fr); }
   .clist { grid-template-columns: minmax(0, 1fr); }
   /* the sun rises over the hill below the buttons, never over them: the frame keeps room for both */

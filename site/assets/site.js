@@ -1,8 +1,22 @@
 // Picturestation project site: install tabs and copy buttons. Without JavaScript all panels show.
 (function () {
   document.documentElement.classList.remove("no-js");
-  var lang = document.documentElement.lang === "sk" ? "sk" : "en";
-  var words = { en: ["Copy", "Copied"], sk: ["Kopírovať", "Skopírované"] }[lang];
+  var root = document.documentElement;
+  var words = [root.getAttribute("data-copy") || "Copy", root.getAttribute("data-copied") || "Copied"];
+
+  // the language menu: a picked language is remembered, so / no longer follows the browser's language
+  var langs = document.querySelector(".langs");
+  if (langs) {
+    langs.querySelectorAll("a[hreflang]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        try { localStorage.setItem("ps-lang", a.getAttribute("href").replace(/\//g, "") || "en"); } catch (e) {}
+      });
+    });
+    document.addEventListener("click", function (e) { if (!langs.contains(e.target)) langs.open = false; });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && langs.open) { langs.open = false; langs.querySelector("summary").focus(); }
+    });
+  }
 
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
   function select(tab, focus) {

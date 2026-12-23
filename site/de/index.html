@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de" class="no-js" data-copy="Kopieren" data-copied="Kopiert">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picturestation: eine Galerie im Stil von Photo Station für Synology DSM 7</title>
+<meta name="description" content="Picturestation ist eine kostenlose, selbst gehostete Fotogalerie für Synology DSM 7. Alben mit Rechten für Benutzer und Gruppen, Gastlinks, die DS photo App sowie Apps für Android, Android TV und LG-Fernseher.">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/img/favicon-180.png">
+<link rel="alternate" hreflang="en" href="/">
+<link rel="alternate" hreflang="cs" href="/cs/">
+<link rel="alternate" hreflang="da" href="/da/">
+<link rel="alternate" hreflang="de" href="/de/">
+<link rel="alternate" hreflang="es" href="/es/">
+<link rel="alternate" hreflang="fr" href="/fr/">
+<link rel="alternate" hreflang="it" href="/it/">
+<link rel="alternate" hreflang="hu" href="/hu/">
+<link rel="alternate" hreflang="nl" href="/nl/">
+<link rel="alternate" hreflang="nb" href="/no/">
+<link rel="alternate" hreflang="pl" href="/pl/">
+<link rel="alternate" hreflang="pt-BR" href="/pt-br/">
+<link rel="alternate" hreflang="pt-PT" href="/pt/">
+<link rel="alternate" hreflang="sk" href="/sk/">
+<link rel="alternate" hreflang="sv" href="/sv/">
+<link rel="alternate" hreflang="tr" href="/tr/">
+<link rel="alternate" hreflang="ru" href="/ru/">
+<link rel="alternate" hreflang="th" href="/th/">
+<link rel="alternate" hreflang="ja" href="/ja/">
+<link rel="alternate" hreflang="ko" href="/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="/zh-cn/">
+<link rel="alternate" hreflang="zh-Hant" href="/zh-tw/">
+<link rel="alternate" hreflang="x-default" href="/">
+<link rel="preload" href="/assets/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=20261223d">
+<meta property="og:title" content="Picturestation">
+<meta property="og:description" content="Eine Fotogalerie im Stil von Photo Station für Synology DSM 7, auf Ihrem eigenen Server.">
+<meta property="og:image" content="/assets/img/viewer.webp">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/de/"><img src="/assets/img/mark.svg" alt="" width="34" height="34"><span class="name">Picturestation<span class="dot">.</span><span class="eu">eu</span></span></a>
+    <nav aria-label="Hauptmenü">
+      <a class="opt" href="#features">Funktionen</a>
+      <a class="opt2" href="#install">Installation</a>
+      <a class="opt" href="https://github.com/valdaaak/picturestation">GitHub</a>
+      <details class="langs">
+        <summary aria-label="Sprache: Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3Z"/></svg><span class="lc">DE</span></summary>
+        <ul>
+          <li><a href="/" hreflang="en" lang="en">English</a></li>
+          <li><a href="/cs/" hreflang="cs" lang="cs">Čeština</a></li>
+          <li><a href="/da/" hreflang="da" lang="da">Dansk</a></li>
+          <li><a href="/de/" hreflang="de" lang="de" aria-current="true">Deutsch</a></li>
+          <li><a href="/es/" hreflang="es" lang="es">Español</a></li>
+          <li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li>
+          <li><a href="/it/" hreflang="it" lang="it">Italiano</a></li>
+          <li><a href="/hu/" hreflang="hu" lang="hu">Magyar</a></li>
+          <li><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a></li>
+          <li><a href="/no/" hreflang="nb" lang="nb">Norsk</a></li>
+          <li><a href="/pl/" hreflang="pl" lang="pl">Polski</a></li>
+          <li><a href="/pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li>
+          <li><a href="/pt/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a></li>
+          <li><a href="/sk/" hreflang="sk" lang="sk">Slovenčina</a></li>
+          <li><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></li>
+          <li><a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></li>
+          <li><a href="/ru/" hreflang="ru" lang="ru">Русский</a></li>
+          <li><a href="/th/" hreflang="th" lang="th">ไทย</a></li>
+          <li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="/ko/" hreflang="ko" lang="ko">한국어</a></li>
+          <li><a href="/zh-cn/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+          <li><a href="/zh-tw/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></li>
+        </ul>
+      </details>
+      <a class="cup" href="https://paypal.me/valdaaak" aria-label="Spendieren Sie mir einen Kaffee"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg><span>Kaffee spendieren</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div class="frame vf"><span class="vf-c"></span>
+        <div class="sun" aria-hidden="true"></div>
+        <h1>Ihre Fotogalerie, so wie Photo Station es gemacht hat.</h1>
+        <p class="lead">Synology hat Photo Station in DSM 7 eingestellt. Picturestation ist ein kleiner Server, der Ihren Fotoordner liest und zurückbringt, was fehlt: Alben mit Rechten für Benutzer und Gruppen, Gastlinks mit Passwort und die DS photo App. Dazu kommen Apps für Fernseher und Telefone.</p>
+        <div class="actions">
+          <a class="btn primary" href="#install">Installieren</a>
+          <a class="btn ghost" href="https://github.com/valdaaak/picturestation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            Quellcode auf GitHub</a>
+        </div>
+        <svg class="horizon" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 104C180 104 300 104 420 104C540 104 600 30 700 30C800 30 870 98 1000 104"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap shot-hero">
+    <figure>
+      <img src="/assets/img/viewer.webp" width="1280" height="760" fetchpriority="high" alt="Der Picturestation-Viewer mit einem Foto am Meer und einem Bereich mit Datum, Kamera, Ort, Tags und Kommentaren.">
+    </figure>
+  </div>
+
+  <section id="why">
+    <div class="wrap intro">
+      <h2>Was DSM 7 weggenommen hat</h2>
+      <div class="body">
+        <p>Photo Station war die Galerie, die viele Synology-Besitzer mit Familie und Freunden geteilt haben. DSM 7 hat sie durch Synology Photos ersetzt, das Fotos gut organisiert, sie aber anders teilt.</p>
+        <p>Picturestation läuft neben Ihrem NAS, in einem kleinen Container oder einer virtuellen Maschine, oder im Container Manager direkt auf dem NAS. Es liest den Fotoordner und ändert nie eine Datei.</p>
+        <ul class="lacks">
+          <li>Albumrechte für Gruppen, mit erlaubten und ausgeschlossenen Alben, wie in Photo Station.</li>
+          <li>Gastalben mit Passwortschutz und Freigabelinks, die ablaufen.</li>
+          <li>Die DS photo App, die sich mit Picturestation verbindet, als wäre es Photo Station 6.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <div class="wrap">
+      <h2>Was Sie bekommen</h2>
+      <dl class="flist">
+        <div><dt>Eine Webgalerie</dt><dd>Alben, eine Zeitleiste, Suche, Tags, Orte, Personen und intelligente Alben. Auf Englisch und Slowakisch, am Computer oder auf dem Telefon.</dd></div>
+        <div><dt>Rechte wie in Photo Station</dt><dd>Benutzer und Gruppen, Gastzugang, Alben mit Passwort, ausgeschlossene Alben und Freigabelinks mit Ablaufdatum.</dd></div>
+        <div><dt>Die DS photo App</dt><dd>Durchsuchen Sie Alben, die Zeitleiste, Tags und Orte, laden Sie Fotos herunter und spielen Sie Videos ab, in der App, die Sie schon haben.</dd></div>
+        <div><dt>Fernseher und Telefone</dt><dd>Apps für Android, Android TV und LG-Fernseher. Ein Fernseher wird mit einem Code gekoppelt, niemand tippt ein Passwort auf der Fernbedienung.</dd></div>
+        <div><dt>Personen und Tags aus Synology Photos</dt><dd>Die Gesichtserkennung bleibt in Synology Photos. Picturestation zeigt die Personen, die Sie dort benannt haben, und deren Tags.</dd></div>
+        <div><dt>iPhone-Fotos</dt><dd>HEIC-Fotos mit Datum und Ort, und Live Photos als ein Element, dessen Bewegung im Viewer abgespielt wird.</dd></div>
+        <div><dt>Persönliche Galerien</dt><dd>Private Galerien neben der Hauptgalerie, jede mit eigenem Ordner, eigenen Benutzern und eigener Adresse. Ein Update gilt für alle.</dd></div>
+        <div><dt>Nur lesend</dt><dd>In Ihre Fotos wird nie geschrieben. Benutzer, Rechte, Kommentare und Miniaturansichten liegen in einem eigenen Ordner von Picturestation.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="shots">
+    <div class="wrap">
+      <h2>So sieht es aus</h2>
+      <div class="grid">
+        <figure>
+          <div class="vf"><span class="vf-c"></span>
+            <img src="/assets/img/settings.webp" width="1280" height="760" loading="lazy" alt="Galerieeinstellungen mit Registerkarten für Benutzer, Gruppen, Gäste, Freigaben und Verschiebungen sowie eine Liste von Einschränkungen.">
+          </div>
+          <figcaption>In den Einstellungen legen Sie fest, wer Originale herunterladen, GPS- oder Kameradaten sehen, kommentieren oder suchen darf.</figcaption>
+        </figure>
+        <div class="side">
+          <figure class="phone">
+            <div class="vf"><span class="vf-c"></span>
+              <img src="/assets/img/mobile-timeline.webp" width="780" height="1520" loading="lazy" alt="Die Zeitleiste auf einem Telefon, Fotos nach Monat gruppiert.">
+            </div>
+            <figcaption>Die Zeitleiste auf einem Telefon.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <figure class="wide">
+        <div class="vf"><span class="vf-c"></span>
+          <img src="/assets/img/collections.webp" width="1280" height="760" loading="lazy" alt="Sammlungen: intelligente Alben Abroad, Recent und Summer 2024, darunter Tags und Orte.">
+        </div>
+        <figcaption>Sammlungen fassen intelligente Alben, Tags, Orte und Personen zusammen.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="clients">
+    <div class="wrap">
+      <h2>Auf jedem Bildschirm im Haus</h2>
+      <div class="clist">
+        <div><h3>Browser</h3><p>Die vollständige Galerie mit allen Einstellungen, am Computer, Tablet oder Telefon.</p></div>
+        <div><h3>DS photo</h3><p>Die Android-App von Synology, getestet mit Version 3.12. Nur Anzeige: Uploads und Bearbeitungen werden abgelehnt.</p></div>
+        <div><h3>Android und Android TV</h3><p>Eine App für Telefone, Tablets und Fernseher ab Android 8.0, mit Diashows und Video. Installation aus einer APK.</p></div>
+        <div><h3>LG-Fernseher</h3><p>Eine App für webOS 3.0 und neuer, bedient mit der Fernbedienung. Installation über den Entwicklermodus von LG.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="wrap">
+      <h2>Installation</h2>
+      <p class="lead">Picturestation braucht Lesezugriff auf Ihren Fotoordner. Wählen Sie, wo es laufen soll.</p>
+
+      <div class="tabs" role="tablist" aria-label="Wo installieren">
+        <button role="tab" id="t-syno" aria-controls="p-syno" aria-selected="true">Synology (Paket-Zentrum)</button>
+        <button role="tab" id="t-pve" aria-controls="p-pve" aria-selected="false" tabindex="-1">Proxmox VE</button>
+        <button role="tab" id="t-deb" aria-controls="p-deb" aria-selected="false" tabindex="-1">Debian 13</button>
+        <button role="tab" id="t-dock" aria-controls="p-dock" aria-selected="false" tabindex="-1">Docker und Container Manager</button>
+      </div>
+
+      <div class="panel" id="p-syno" role="tabpanel" aria-labelledby="t-syno" tabindex="0">
+        <h3>Synology DSM 7.2 oder neuer</h3>
+        <ol class="steps">
+          <li><p>Installieren Sie <strong>Container Manager</strong> aus dem Paket-Zentrum. Setzen Sie im Paket-Zentrum unter Einstellungen, Allgemein die Vertrauensebene auf <em>Jeder Herausgeber</em>.</p></li>
+          <li><p>Fügen Sie im Paket-Zentrum unter Einstellungen, Paketquellen diese Adresse hinzu:</p>
+            <div class="code"><pre>https://picturestation.eu/spk/</pre></div></li>
+          <li><p>Installieren Sie <strong>Picturestation</strong> aus dem Bereich Community. Der Assistent fragt nach dem Namen der Galerie und dem freigegebenen Ordner mit Ihren Fotos; er liest sie nur.</p></li>
+          <li><p>Erlauben Sie die Galerie sich selbst und allen anderen, die sie nutzen sollen, auch DSM-Administratoren: Systemsteuerung &gt; Benutzer &amp; Gruppe &gt; (Benutzer) &gt; Bearbeiten &gt; Anwendungen &gt; Picturestation &gt; Zulassen. Melden Sie sich dann mit Ihrem Synology-Konto an; zugelassene DSM-Administratoren verwalten die Galerie. Wer einen Ordner <code>Photos</code> in seinem Home-Ordner hat, bekommt zusätzlich eine persönliche Galerie.</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-pve" role="tabpanel" aria-labelledby="t-pve" tabindex="0" hidden>
+        <h3>Proxmox VE</h3>
+        <ol class="steps">
+          <li><p>Geben Sie in DSM den Ordner <code>photo</code> per NFS frei, <strong>schreibgeschützt</strong>, mit <em>Map all users to admin</em>.</p></li>
+          <li><p>Führen Sie dies als root in der Shell Ihres Proxmox-Hosts aus:</p>
+            <div class="code"><pre>bash -c "$(curl -fsSL https://raw.githubusercontent.com/valdaaak/picturestation/main/install/proxmox.sh)"</pre></div></li>
+          <li><p>Beantworten Sie vier Fragen: Container oder virtuelle Maschine, Hostname, IP-Adresse und der NFS-Export, zum Beispiel <code>192.168.1.10:/volume1/photo</code>.</p></li>
+          <li><p>Öffnen Sie die ausgegebene Adresse und melden Sie sich als <code>admin</code> mit dem ausgegebenen Passwort an.</p></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-deb" role="tabpanel" aria-labelledby="t-deb" tabindex="0" hidden>
+        <h3>Debian 13</h3>
+        <ol class="steps">
+          <li><p>Auf einem beliebigen Debian-13-Rechner, als root:</p>
+            <div class="code"><pre>apt install git
+git clone https://github.com/valdaaak/picturestation.git /opt/picturestation-src
+sh /opt/picturestation-src/install/install.sh --nfs 192.168.1.10:/volume1/photo</pre></div></li>
+          <li><p>Melden Sie sich als <code>admin</code> mit dem Passwort an, das der Installer ausgibt.</p></li>
+          <li><p>Für spätere Updates:</p>
+            <div class="code"><pre>git -C /opt/picturestation-src pull
+sh /opt/picturestation-src/install/install.sh --update</pre></div></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="p-dock" role="tabpanel" aria-labelledby="t-dock" tabindex="0" hidden>
+        <h3>Docker und Synology Container Manager</h3>
+        <ol class="steps">
+          <li><p>Starten Sie das Image von GitHub, mit den Fotos schreibgeschützt und einem Ordner für seine Daten:</p>
+            <div class="code"><pre>docker run -d --name picturestation --restart unless-stopped -p 8080:8080 \
+  -v /volume1/photo:/photos:ro -v /volume1/docker/picturestation:/data \
+  -e PUID=1026 -e PGID=100 ghcr.io/valdaaak/picturestation</pre></div></li>
+          <li><p>Oder legen Sie im Container Manager ein Projekt im Ordner <code>docker/picturestation</code> an und fügen Sie <a href="https://github.com/valdaaak/picturestation/blob/main/docker-compose.yml">docker-compose.yml</a> ein.</p></li>
+          <li><p>Das Administratorpasswort steht im Container-Log und in <code>/data/admin-password.txt</code>.</p></li>
+        </ol>
+      </div>
+
+      <p class="after">Weitere Schritte, etwa HTTPS mit eigener Domain, Personen aus Synology Photos, persönliche Galerien und der Umstieg von Photo Station 6, stehen in der <a href="https://github.com/valdaaak/picturestation#readme">README</a> (auf Englisch).</p>
+      <p class="coffee">Picturestation ist kostenlos. Wenn es Ihnen Zeit spart, können Sie mir einen Kaffee spendieren.
+        <a class="btn ghost" href="https://paypal.me/valdaaak"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>Kaffee spendieren</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/de/"><img src="/assets/img/mark.svg" alt="" width="34" height="34"><span class="name">Picturestation<span class="dot">.</span><span class="eu">eu</span></span></a>
+    <div>
+      <p>Freie Software unter der <a href="https://github.com/valdaaak/picturestation/blob/main/LICENSE">GPL-3.0-or-later</a>. Die Änderungen jeder Version stehen im <a href="https://github.com/valdaaak/picturestation/blob/main/CHANGELOG.md">Changelog</a>.</p>
+      <p>Picturestation steht in keiner Verbindung zu Synology und wird von Synology nicht unterstützt. Synology, DSM, Photo Station, DS photo und Synology Photos sind Marken von Synology Inc.</p>
+      <p>Ortsnamen stammen von <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+      <p>Picturestation ist kostenlos. Wenn es Ihnen gefällt, <a href="https://paypal.me/valdaaak">spendieren Sie mir einen Kaffee</a>.</p>
+    </div>
+  </div>
+</footer>
+<script src="/assets/site.js?v=20261223d" defer></script>
+</body>
+</html>
