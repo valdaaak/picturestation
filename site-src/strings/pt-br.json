@@ -82,5 +82,10 @@
  "foot_coffee": "O Picturestation é gratuito. Se você gostar, <a href=\"https://paypal.me/valdaaak\">me pague um café</a>.",
  "copy": "Copiar",
  "copied": "Copiado",
- "lang_menu": "Idioma"
+ "lang_menu": "Idioma",
+ "dl_apk": "Baixar o APK",
+ "c3_how": "No celular ou tablet, abra o arquivo baixado e permita que o navegador instale aplicativos quando o Android pedir. Na TV, instale pelo computador com <code>adb install</code>.",
+ "dl_ipk": "Baixar o aplicativo",
+ "c4_how": "Ative o Modo Desenvolvedor na TV com uma conta gratuita LG Developer e depois instale o arquivo pelo computador. As etapas estão no <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">guia da TV LG</a> (em inglês).",
+ "apps_pair": "Os aplicativos entram com um código: permita o código exibido pelo aplicativo na galeria, em Configurações, TV."
 }

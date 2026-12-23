@@ -82,5 +82,10 @@
  "foot_coffee": "Picturestation je zdarma. Pokud se vám líbí, <a href=\"https://paypal.me/valdaaak\">pošlete mi na kávu</a>.",
  "copy": "Kopírovat",
  "copied": "Zkopírováno",
- "lang_menu": "Jazyk"
+ "lang_menu": "Jazyk",
+ "dl_apk": "Stáhnout APK",
+ "c3_how": "V telefonu nebo tabletu otevřete stažený soubor a když se Android zeptá, povolte prohlížeči instalovat aplikace. Do televizoru ji nainstalujete z počítače příkazem <code>adb install</code>.",
+ "dl_ipk": "Stáhnout aplikaci",
+ "c4_how": "Na televizoru zapněte Developer Mode s bezplatným účtem LG Developer a soubor nainstalujte z počítače. Postup je v <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">návodu pro televizory LG</a> (anglicky).",
+ "apps_pair": "Aplikace se přihlašují kódem: kód, který aplikace ukáže, povolte v galerii v Nastavení, na kartě TV."
 }

@@ -33,7 +33,7 @@
 <link rel="alternate" hreflang="zh-Hant" href="/zh-tw/">
 <link rel="alternate" hreflang="x-default" href="/">
 <link rel="preload" href="/assets/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261223d">
+<link rel="stylesheet" href="/assets/site.css?v=20261223e">
 <meta property="og:title" content="Picturestation">
 <meta property="og:description" content="Synology DSM 7 向けの Photo Station 風フォトギャラリーを、自分のサーバーで。">
 <meta property="og:image" content="/assets/img/viewer.webp">
@@ -171,9 +171,14 @@
       <div class="clist">
         <div><h3>ブラウザー</h3><p>ギャラリーのすべての機能と設定を、パソコン、タブレット、スマートフォンで利用できます。</p></div>
         <div><h3>DS photo</h3><p>Synology の Android アプリで、バージョン 3.12 で動作確認しています。閲覧のみで、アップロードと編集は拒否されます。</p></div>
-        <div><h3>Android と Android TV</h3><p>Android 8.0 以降のスマートフォン、タブレット、テレビ用の 1 つのアプリで、スライドショーと動画に対応します。APK からインストールします。</p></div>
-        <div><h3>LG テレビ</h3><p>webOS 3.0 以降用のアプリで、リモコンで操作します。LG の開発者モードでインストールします。</p></div>
+        <div><h3>Android と Android TV</h3><p>Android 8.0 以降のスマートフォン、タブレット、テレビ用の 1 つのアプリで、スライドショーと動画に対応します。APK からインストールします。</p>
+          <a class="dl" href="https://github.com/valdaaak/picturestation/releases/download/apps-1/Picturestation-0.2.12.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>APK をダウンロード <span>0.2.12</span></a>
+          <p class="how">スマートフォンやタブレットでは、ダウンロードしたファイルを開き、Android に確認されたらブラウザーにアプリのインストールを許可します。テレビには、コンピューターから <code>adb install</code> でインストールします。</p></div>
+        <div><h3>LG テレビ</h3><p>webOS 3.0 以降用のアプリで、リモコンで操作します。LG の開発者モードでインストールします。</p>
+          <a class="dl" href="https://github.com/valdaaak/picturestation/releases/download/apps-1/org.picturestation.tv_0.1.8_all.ipk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>アプリをダウンロード <span>0.1.8</span></a>
+          <p class="how">無料の LG 開発者アカウントでテレビの開発者モードをオンにしてから、コンピューターからファイルをインストールします。手順は <a href="https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md">LG テレビ ガイド</a>（英語）にあります。</p></div>
       </div>
+      <p class="pair">アプリはコードでサインインします。アプリに表示されたコードを、ギャラリーの「設定」の「TV」タブで許可します。</p>
     </div>
   </section>
 

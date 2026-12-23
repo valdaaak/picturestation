@@ -82,5 +82,10 @@
  "foot_coffee": "Picturestation ücretsizdir. Beğendiyseniz <a href=\"https://paypal.me/valdaaak\">bana bir kahve ısmarlayın</a>.",
  "copy": "Kopyala",
  "copied": "Kopyalandı",
- "lang_menu": "Dil"
+ "lang_menu": "Dil",
+ "dl_apk": "APK’yı indir",
+ "c3_how": "Telefon veya tablette indirilen dosyayı açın ve Android sorduğunda tarayıcınızın uygulama yüklemesine izin verin. Televizyona bilgisayardan <code>adb install</code> komutuyla kurun.",
+ "dl_ipk": "Uygulamayı indir",
+ "c4_how": "Ücretsiz bir LG Developer hesabıyla televizyonda Developer Mode’u açın, ardından dosyayı bilgisayardan kurun. Adımlar <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">LG TV kılavuzunda</a> (İngilizce).",
+ "apps_pair": "Uygulamalar bir kodla oturum açar: uygulamanın gösterdiği koda galeride, Ayarlar’daki TV sekmesinde izin verin."
 }

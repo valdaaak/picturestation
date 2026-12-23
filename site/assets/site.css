@@ -159,6 +159,14 @@ section + section { border-top: 1px solid var(--rule); }
 .clist div { border-left: 2px solid var(--ink); padding: 2px 0 2px 18px; }
 .clist h3 { margin-bottom: 8px; }
 .clist p { color: var(--slate); font-size: .9688rem; margin: 0; }
+/* app downloads: a quiet outlined link under the card's text, the version beside it */
+.clist .dl { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 8px 14px; border: 1px solid var(--ink);
+  border-radius: 8px; color: var(--ink); font: 700 .9375rem/1.2 var(--display); text-decoration: none; }
+.clist .dl:hover { background: var(--ink); color: var(--paper); }
+.clist .dl svg { width: 18px; height: 18px; flex-shrink: 0; }
+.clist .dl span { font-weight: 400; opacity: .7; }
+.clist p.how { margin-top: 12px; font-size: .875rem; }
+.clients .pair { margin: clamp(28px, 4vw, 40px) 0 0; color: var(--slate); max-width: var(--measure); }
 
 /* ---------- Install ---------- */
 .install { background: var(--ink); color: var(--paper); border-top: 0; }

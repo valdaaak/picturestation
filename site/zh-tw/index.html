@@ -33,7 +33,7 @@
 <link rel="alternate" hreflang="zh-Hant" href="/zh-tw/">
 <link rel="alternate" hreflang="x-default" href="/">
 <link rel="preload" href="/assets/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261223d">
+<link rel="stylesheet" href="/assets/site.css?v=20261223e">
 <meta property="og:title" content="Picturestation">
 <meta property="og:description" content="適用於 Synology DSM 7 的 Photo Station 風格相片相簿，架設在您自己的伺服器上。">
 <meta property="og:image" content="/assets/img/viewer.webp">
@@ -171,9 +171,14 @@
       <div class="clist">
         <div><h3>瀏覽器</h3><p>在電腦、平板或手機上使用完整的相簿及其所有設定。</p></div>
         <div><h3>DS photo</h3><p>Synology 的 Android 應用程式，已在 3.12 版上測試。僅供檢視：上傳和編輯會遭到拒絕。</p></div>
-        <div><h3>Android 和 Android TV</h3><p>一個應用程式適用於 Android 8.0 以上的手機、平板和電視，支援幻燈片播放和影片。透過 APK 安裝。</p></div>
-        <div><h3>LG 電視</h3><p>適用於 webOS 3.0 及更新版本的應用程式，以遙控器操作。透過 LG 的開發人員模式安裝。</p></div>
+        <div><h3>Android 和 Android TV</h3><p>一個應用程式適用於 Android 8.0 以上的手機、平板和電視，支援幻燈片播放和影片。透過 APK 安裝。</p>
+          <a class="dl" href="https://github.com/valdaaak/picturestation/releases/download/apps-1/Picturestation-0.2.12.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>下載 APK <span>0.2.12</span></a>
+          <p class="how">在手機或平板上，開啟下載的檔案，並在 Android 詢問時允許瀏覽器安裝應用程式。在電視上，請從電腦使用 <code>adb install</code> 安裝。</p></div>
+        <div><h3>LG 電視</h3><p>適用於 webOS 3.0 及更新版本的應用程式，以遙控器操作。透過 LG 的開發人員模式安裝。</p>
+          <a class="dl" href="https://github.com/valdaaak/picturestation/releases/download/apps-1/org.picturestation.tv_0.1.8_all.ipk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>下載應用程式 <span>0.1.8</span></a>
+          <p class="how">使用免費的 LG 開發人員帳號在電視上開啟開發人員模式，然後從電腦安裝該檔案。詳細步驟請見 <a href="https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md">LG 電視指南</a>（英文）。</p></div>
       </div>
+      <p class="pair">應用程式以代碼登入：在相簿的「設定」&gt;「TV」分頁中允許應用程式顯示的代碼。</p>
     </div>
   </section>
 

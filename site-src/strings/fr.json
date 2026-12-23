@@ -82,5 +82,10 @@
  "foot_coffee": "Picturestation est gratuit. Si vous l’appréciez, <a href=\"https://paypal.me/valdaaak\">offrez-moi un café</a>.",
  "copy": "Copier",
  "copied": "Copié",
- "lang_menu": "Langue"
+ "lang_menu": "Langue",
+ "dl_apk": "Télécharger l’APK",
+ "c3_how": "Sur un téléphone ou une tablette, ouvrez le fichier téléchargé et autorisez votre navigateur à installer des applications lorsque Android le demande. Sur un téléviseur, installez-la depuis un ordinateur avec <code>adb install</code>.",
+ "dl_ipk": "Télécharger l’application",
+ "c4_how": "Activez le mode développeur sur le téléviseur avec un compte LG Developer gratuit, puis installez le fichier depuis un ordinateur. Les étapes figurent dans le <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">guide pour téléviseurs LG</a> (en anglais).",
+ "apps_pair": "Les applications se connectent avec un code : autorisez le code affiché par l’application dans la galerie, sous Paramètres, TV."
 }

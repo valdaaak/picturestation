@@ -82,5 +82,10 @@
  "foot_coffee": "Picturestation 是免費的。如果您喜歡，<a href=\"https://paypal.me/valdaaak\">請我喝杯咖啡</a>。",
  "copy": "複製",
  "copied": "已複製",
- "lang_menu": "語言"
+ "lang_menu": "語言",
+ "dl_apk": "下載 APK",
+ "c3_how": "在手機或平板上，開啟下載的檔案，並在 Android 詢問時允許瀏覽器安裝應用程式。在電視上，請從電腦使用 <code>adb install</code> 安裝。",
+ "dl_ipk": "下載應用程式",
+ "c4_how": "使用免費的 LG 開發人員帳號在電視上開啟開發人員模式，然後從電腦安裝該檔案。詳細步驟請見 <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">LG 電視指南</a>（英文）。",
+ "apps_pair": "應用程式以代碼登入：在相簿的「設定」&gt;「TV」分頁中允許應用程式顯示的代碼。"
 }

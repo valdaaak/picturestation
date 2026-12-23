@@ -82,5 +82,10 @@
  "foot_coffee": "Picturestation は無料です。気に入ったら、<a href=\"https://paypal.me/valdaaak\">コーヒーをおごってください</a>。",
  "copy": "コピー",
  "copied": "コピーしました",
- "lang_menu": "言語"
+ "lang_menu": "言語",
+ "dl_apk": "APK をダウンロード",
+ "c3_how": "スマートフォンやタブレットでは、ダウンロードしたファイルを開き、Android に確認されたらブラウザーにアプリのインストールを許可します。テレビには、コンピューターから <code>adb install</code> でインストールします。",
+ "dl_ipk": "アプリをダウンロード",
+ "c4_how": "無料の LG 開発者アカウントでテレビの開発者モードをオンにしてから、コンピューターからファイルをインストールします。手順は <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">LG テレビ ガイド</a>（英語）にあります。",
+ "apps_pair": "アプリはコードでサインインします。アプリに表示されたコードを、ギャラリーの「設定」の「TV」タブで許可します。"
 }

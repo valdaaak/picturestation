@@ -82,5 +82,10 @@
  "foot_coffee": "A Picturestation ingyenes. Ha tetszik, <a href=\"https://paypal.me/valdaaak\">hívjon meg egy kávéra</a>.",
  "copy": "Másolás",
  "copied": "Másolva",
- "lang_menu": "Nyelv"
+ "lang_menu": "Nyelv",
+ "dl_apk": "APK letöltése",
+ "c3_how": "Telefonon vagy táblagépen nyissa meg a letöltött fájlt, és amikor az Android rákérdez, engedélyezze a böngészőnek az alkalmazások telepítését. Tévére számítógépről telepítse az <code>adb install</code> paranccsal.",
+ "dl_ipk": "Alkalmazás letöltése",
+ "c4_how": "Kapcsolja be a tévén a Developer Mode-ot egy ingyenes LG Developer fiókkal, majd telepítse a fájlt számítógépről. A lépések az <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">LG tévés útmutatóban</a> találhatók (angolul).",
+ "apps_pair": "Az alkalmazások kóddal jelentkeznek be: az alkalmazás által mutatott kódot engedélyezze a galériában, a Beállítások TV lapján."
 }

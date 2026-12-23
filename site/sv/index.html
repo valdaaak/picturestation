@@ -33,7 +33,7 @@
 <link rel="alternate" hreflang="zh-Hant" href="/zh-tw/">
 <link rel="alternate" hreflang="x-default" href="/">
 <link rel="preload" href="/assets/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=20261223d">
+<link rel="stylesheet" href="/assets/site.css?v=20261223e">
 <meta property="og:title" content="Picturestation">
 <meta property="og:description" content="Ett fotogalleri i Photo Station-stil för Synology DSM 7, på din egen server.">
 <meta property="og:image" content="/assets/img/viewer.webp">
@@ -171,9 +171,14 @@
       <div class="clist">
         <div><h3>Webbläsare</h3><p>Hela galleriet och alla dess inställningar, på en dator, surfplatta eller telefon.</p></div>
         <div><h3>DS photo</h3><p>Synologys Android-app, testad med version 3.12. Endast visning: uppladdningar och redigeringar nekas.</p></div>
-        <div><h3>Android och Android TV</h3><p>En app för telefoner, surfplattor och tv från Android 8.0, med bildspel och video. Installeras från en APK.</p></div>
-        <div><h3>LG-tv</h3><p>En app för webOS 3.0 och senare, som styrs med fjärrkontrollen. Installeras via LG:s utvecklarläge.</p></div>
+        <div><h3>Android och Android TV</h3><p>En app för telefoner, surfplattor och tv från Android 8.0, med bildspel och video. Installeras från en APK.</p>
+          <a class="dl" href="https://github.com/valdaaak/picturestation/releases/download/apps-1/Picturestation-0.2.12.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Ladda ner APK <span>0.2.12</span></a>
+          <p class="how">På en telefon eller surfplatta öppnar du den nedladdade filen och låter webbläsaren installera appar när Android frågar. På en tv installerar du den från en dator med <code>adb install</code>.</p></div>
+        <div><h3>LG-tv</h3><p>En app för webOS 3.0 och senare, som styrs med fjärrkontrollen. Installeras via LG:s utvecklarläge.</p>
+          <a class="dl" href="https://github.com/valdaaak/picturestation/releases/download/apps-1/org.picturestation.tv_0.1.8_all.ipk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Ladda ner appen <span>0.1.8</span></a>
+          <p class="how">Slå på utvecklarläget på tv:n med ett kostnadsfritt LG Developer-konto och installera sedan filen från en dator. Stegen finns i <a href="https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md">guiden för LG-tv</a> (på engelska).</p></div>
       </div>
+      <p class="pair">Apparna loggar in med en kod: tillåt koden som appen visar i galleriet, under Inställningar, fliken TV.</p>
     </div>
   </section>
 

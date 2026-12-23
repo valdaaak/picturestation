@@ -82,5 +82,10 @@
  "foot_coffee": "Picturestation er gratis. Hvis du kan lide det, så <a href=\"https://paypal.me/valdaaak\">giv mig en kop kaffe</a>.",
  "copy": "Kopiér",
  "copied": "Kopieret",
- "lang_menu": "Sprog"
+ "lang_menu": "Sprog",
+ "dl_apk": "Hent APK",
+ "c3_how": "På en telefon eller tablet skal du åbne den hentede fil og give din browser lov til at installere apps, når Android spørger. På et tv installerer du den fra en computer med <code>adb install</code>.",
+ "dl_ipk": "Hent appen",
+ "c4_how": "Slå udviklertilstand til på tv'et med en gratis LG Developer-konto, og installér derefter filen fra en computer. Trinene står i <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">vejledningen til LG-tv</a> (på engelsk).",
+ "apps_pair": "Apperne logger ind med en kode: tillad den kode, appen viser, i galleriet under Indstillinger, fanen TV."
 }
