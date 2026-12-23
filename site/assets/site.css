@@ -63,7 +63,7 @@ p { margin: 0 0 1em; }
 /* ---------- Header ---------- */
 .top { background: var(--ink); color: var(--paper); }
 .top .wrap { display: flex; align-items: center; gap: 24px; padding-block: 18px; }
-.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 700 1.25rem/1 var(--display); letter-spacing: .02em; }
+.brand { flex-shrink: 0; display: flex; align-items: center; gap: 12px; text-decoration: none; font: 700 1.25rem/1 var(--display); letter-spacing: .02em; }
 .brand img { width: 34px; height: 34px; }
 .brand .name { white-space: nowrap; }
 .brand .dot { color: var(--amber); }  /* the sun's amber from the mark */
@@ -133,7 +133,7 @@ section + section { border-top: 1px solid var(--rule); }
 .shots .grid { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
 .shots figure { margin: 0; }
 .shots .side { display: grid; gap: clamp(28px, 4vw, 48px); }
-.shots .phone img { max-width: 280px; margin-inline: auto; }
+.shots .phone img { max-width: min(280px, 100%); margin-inline: auto; }
 .shots figcaption { margin-top: 14px; font-size: .9375rem; color: var(--slate); max-width: 48ch; }
 .shots .vf { --vf-len: 26px; --vf-w: 3px; padding: 14px; }
 
@@ -221,4 +221,9 @@ html:not(.no-js) .panel > h3 { position: absolute; width: 1px; height: 1px; over
 .coffee .btn:hover { background: var(--amber); color: var(--ink); }
 @media (max-width: 440px) {
   .top nav a.opt2 { display: none; }
+  /* the brand with its .eu disc, the language link and the coffee cup on one line down to 320px */
+  .top .wrap { gap: 10px; }
+  .top nav { gap: 12px; }
+  .brand { gap: 8px; font-size: clamp(.95rem, 4.6vw, 1.25rem); }
+  .brand img { width: 28px; height: 28px; }
 }
