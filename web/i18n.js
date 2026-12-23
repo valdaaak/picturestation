@@ -106,8 +106,8 @@ const I18N_SK = {
   "The album is empty.": "Album je prázdny.",
   "Verification code": "Overovací kód",
   "Sign in with your Synology account.": "Prihlás sa svojím účtom Synology.",
-  "Your account may not use this gallery. An administrator can allow it in DSM: Control Panel, User, Applications.":
-    "Tvoj účet nemá povolenú túto galériu. Administrátor ju môže povoliť v DSM: Ovládací panel, Používateľ, Aplikácie.",
+  "Your account may not use this gallery yet, DSM administrators included. Allow it in DSM: Control Panel > User & Group > (user) > Edit > Applications > Picturestation > Allow. Then sign in again with a new verification code.":
+    "Tvoj účet túto galériu zatiaľ nemá povolenú, platí to aj pre správcov DSM. Povolíš ju v DSM: Ovládací panel > Používateľ a skupina > (používateľ) > Upraviť > Aplikácie > Picturestation > Povoliť. Potom sa prihlás znova s novým overovacím kódom.",
   "Enter the verification code from your authenticator app.": "Zadaj overovací kód z aplikácie na overenie.",
   "Wrong verification code.": "Nesprávny overovací kód.",
   "The Synology sign-in is not available right now. Try again later.":

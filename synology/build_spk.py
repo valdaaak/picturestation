@@ -64,9 +64,10 @@ def png(size):
 WIZARD_TEXT = {
     "enu": {
         "step": "Gallery",
-        "intro": "You sign in to the gallery with your Synology account. DSM administrators manage it. "
-                 "Other users may use it once you allow it: Control Panel > User > (user) > Applications > "
-                 "Picturestation. Every allowed user with a folder Photos in their home folder also gets a "
+        "intro": "You sign in to the gallery with your Synology account. Only users you allow may use it, "
+                 "DSM administrators included: Control Panel > User & Group > (user) > Edit > Applications > "
+                 "Picturestation > Allow, or for a whole group in Control Panel > Application Privileges. "
+                 "Allowed DSM administrators manage the gallery. Every allowed user with a folder Photos in their home folder also gets a "
                  "personal gallery; this needs the user home service (Control Panel > User > Advanced).",
         "title": "Gallery name",
         "default_title": "Photos",
@@ -84,9 +85,10 @@ WIZARD_TEXT = {
     },
     "csy": {
         "step": "Galerie",
-        "intro": "Do galerie se přihlašujete svým účtem Synology. Spravují ji správci DSM. Ostatní uživatelé ji "
-                 "mohou používat, až jim to povolíte: Ovládací panel > Uživatel > (uživatel) > Aplikace > "
-                 "Picturestation. Každý povolený uživatel se složkou Photos ve své domovské složce dostane také "
+        "intro": "Do galerie se přihlašujete svým účtem Synology. Používat ji mohou jen uživatelé, kterým to "
+                 "povolíte, i správci DSM: Ovládací panel > Uživatel a skupina > (uživatel) > Upravit > Aplikace > "
+                 "Picturestation > Povolit, nebo pro celou skupinu v Ovládací panel > Oprávnění aplikací. "
+                 "Povolení správci DSM galerii spravují. Každý povolený uživatel se složkou Photos ve své domovské složce dostane také "
                  "osobní galerii; k tomu je potřeba služba domovských složek (Ovládací panel > Uživatel > Pokročilé).",
         "title": "Název galerie",
         "default_title": "Fotky",

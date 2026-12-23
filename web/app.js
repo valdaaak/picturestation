@@ -145,7 +145,7 @@ $("loginForm").addEventListener("submit", async (ev) => {
     route();
   } catch (e) {
     const msg = {
-      406: t("Your account may not use this gallery. An administrator can allow it in DSM: Control Panel, User, Applications."),
+      406: t("Your account may not use this gallery yet, DSM administrators included. Allow it in DSM: Control Panel > User & Group > (user) > Edit > Applications > Picturestation > Allow. Then sign in again with a new verification code."),
       408: t("Enter the verification code from your authenticator app."),
       409: t("Wrong verification code."),
       410: t("Too many attempts, try again in 10 minutes."),
