@@ -87,5 +87,7 @@
  "c3_how": "On a phone or tablet, open the downloaded file and allow your browser to install apps when Android asks. On a TV, install it from a computer with <code>adb install</code>.",
  "dl_ipk": "Download the app",
  "c4_how": "Turn on Developer Mode on the TV with a free LG Developer account, then install the file from a computer. The steps are in the <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">LG TV guide</a> (in English).",
- "apps_pair": "The apps sign in with a code: allow the code the app shows in the gallery, under Settings, TV."
+ "apps_pair": "The apps sign in with a code: allow the code the app shows in the gallery, under Settings, TV.",
+ "alt_gallery": "The whole gallery on the timeline: every photo in one grid, grouped by month.",
+ "cap_viewer": "The viewer shows each photo with its date, camera, place, tags and comments."
 }

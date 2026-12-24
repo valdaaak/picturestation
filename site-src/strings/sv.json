@@ -87,5 +87,7 @@
  "c3_how": "På en telefon eller surfplatta öppnar du den nedladdade filen och låter webbläsaren installera appar när Android frågar. På en tv installerar du den från en dator med <code>adb install</code>.",
  "dl_ipk": "Ladda ner appen",
  "c4_how": "Slå på utvecklarläget på tv:n med ett kostnadsfritt LG Developer-konto och installera sedan filen från en dator. Stegen finns i <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">guiden för LG-tv</a> (på engelska).",
- "apps_pair": "Apparna loggar in med en kod: tillåt koden som appen visar i galleriet, under Inställningar, fliken TV."
+ "apps_pair": "Apparna loggar in med en kod: tillåt koden som appen visar i galleriet, under Inställningar, fliken TV.",
+ "alt_gallery": "Hela galleriet på tidslinjen: alla foton i ett rutnät, grupperade per månad.",
+ "cap_viewer": "Visaren visar datum, kamera, plats, taggar och kommentarer för varje foto."
 }

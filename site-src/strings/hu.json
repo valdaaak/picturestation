@@ -87,5 +87,7 @@
  "c3_how": "Telefonon vagy táblagépen nyissa meg a letöltött fájlt, és amikor az Android rákérdez, engedélyezze a böngészőnek az alkalmazások telepítését. Tévére számítógépről telepítse az <code>adb install</code> paranccsal.",
  "dl_ipk": "Alkalmazás letöltése",
  "c4_how": "Kapcsolja be a tévén a Developer Mode-ot egy ingyenes LG Developer fiókkal, majd telepítse a fájlt számítógépről. A lépések az <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">LG tévés útmutatóban</a> találhatók (angolul).",
- "apps_pair": "Az alkalmazások kóddal jelentkeznek be: az alkalmazás által mutatott kódot engedélyezze a galériában, a Beállítások TV lapján."
+ "apps_pair": "Az alkalmazások kóddal jelentkeznek be: az alkalmazás által mutatott kódot engedélyezze a galériában, a Beállítások TV lapján.",
+ "alt_gallery": "A teljes galéria az idővonalon: minden fotó egy rácsban, hónapok szerint csoportosítva.",
+ "cap_viewer": "A megjelenítő minden fotónál mutatja a dátumot, a fényképezőgépet, a helyet, a címkéket és a megjegyzéseket."
 }

@@ -87,5 +87,7 @@
  "c3_how": "Na telefonie lub tablecie otwórz pobrany plik i gdy Android zapyta, zezwól przeglądarce na instalowanie aplikacji. Na telewizorze zainstaluj ją z komputera poleceniem <code>adb install</code>.",
  "dl_ipk": "Pobierz aplikację",
  "c4_how": "Włącz na telewizorze tryb Developer Mode za pomocą bezpłatnego konta LG Developer, a następnie zainstaluj plik z komputera. Instrukcja jest w <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">przewodniku dla telewizorów LG</a> (po angielsku).",
- "apps_pair": "Aplikacje logują się kodem: zezwól na kod wyświetlony przez aplikację w galerii, w Ustawieniach, na karcie TV."
+ "apps_pair": "Aplikacje logują się kodem: zezwól na kod wyświetlony przez aplikację w galerii, w Ustawieniach, na karcie TV.",
+ "alt_gallery": "Cała galeria na osi czasu: wszystkie zdjęcia w jednej siatce, pogrupowane według miesięcy.",
+ "cap_viewer": "Przeglądarka pokazuje przy każdym zdjęciu datę, aparat, miejsce, tagi i komentarze."
 }

@@ -87,5 +87,7 @@
  "c3_how": "Num telemóvel ou tablet, abra o ficheiro transferido e permita que o navegador instale aplicações quando o Android o pedir. Num televisor, instale-a a partir de um computador com <code>adb install</code>.",
  "dl_ipk": "Transferir a aplicação",
  "c4_how": "Ative o Modo de Programador no televisor com uma conta LG Developer gratuita e, em seguida, instale o ficheiro a partir de um computador. Os passos estão no <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">guia para televisores LG</a> (em inglês).",
- "apps_pair": "As aplicações iniciam sessão com um código: autorize o código que a aplicação mostra na galeria, em Definições, TV."
+ "apps_pair": "As aplicações iniciam sessão com um código: autorize o código que a aplicação mostra na galeria, em Definições, TV.",
+ "alt_gallery": "A galeria inteira na cronologia: todas as fotografias numa grelha, agrupadas por mês.",
+ "cap_viewer": "O visualizador mostra a data, a câmara, o local, as etiquetas e os comentários de cada fotografia."
 }

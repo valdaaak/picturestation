@@ -87,5 +87,7 @@
  "c3_how": "V mobile alebo tablete otvorte stiahnutý súbor a keď sa Android spýta, povoľte prehliadaču inštalovať aplikácie. Do telky ju nainštalujete z počítača príkazom <code>adb install</code>.",
  "dl_ipk": "Stiahnuť appku",
  "c4_how": "Na telke zapnite Developer Mode s bezplatným účtom LG Developer a súbor nainštalujte z počítača. Postup je v <a href=\"https://github.com/valdaaak/picturestation/blob/main/LGTV/README.md\">návode pre telky LG</a> (po anglicky).",
- "apps_pair": "Appky sa prihlasujú kódom: kód, ktorý appka ukáže, povoľte v galérii v Nastaveniach, na karte TV."
+ "apps_pair": "Appky sa prihlasujú kódom: kód, ktorý appka ukáže, povoľte v galérii v Nastaveniach, na karte TV.",
+ "alt_gallery": "Celá galéria na časovej osi: všetky fotky v jednej mriežke, zoskupené podľa mesiacov.",
+ "cap_viewer": "Prehliadač ukáže pri každej fotke dátum, fotoaparát, miesto, štítky a komentáre."
 }
