@@ -342,4 +342,26 @@
         <item quantity="few">Pridať všetky %1$d fotky do Best Foto?</item>
         <item quantity="other">Pridať všetkých %1$d fotiek do Best Foto?</item>
     </plurals>
+    <string name="info">Info</string>
+    <string name="info_date">Dátum</string>
+    <string name="info_dimensions">Rozmery</string>
+    <string name="info_size">Veľkosť</string>
+    <string name="info_duration">Dĺžka</string>
+    <string name="info_codec">Kodek</string>
+    <string name="info_camera">Fotoaparát</string>
+    <string name="info_lens">Objektív</string>
+    <string name="info_exposure">Expozícia</string>
+    <string name="info_aperture">Clona</string>
+    <string name="info_focal">Ohnisková vzdialenosť</string>
+    <string name="info_album">Album</string>
+    <string name="info_place">Miesto</string>
+    <string name="info_location">Poloha</string>
+    <string name="info_in_photo">Na fotke</string>
+    <string name="comments">Komentáre</string>
+    <string name="comments_n">Komentáre (%1$d)</string>
+    <string name="comments_none">Zatiaľ bez komentárov.</string>
+    <string name="comment_hint">Napíš komentár</string>
+    <string name="comment_add">Pridať</string>
+    <string name="comment_failed">Komentár sa nepodarilo uložiť.</string>
+    <string name="comment_too_many">Priveľa komentárov, skús to neskôr.</string>
 </resources>

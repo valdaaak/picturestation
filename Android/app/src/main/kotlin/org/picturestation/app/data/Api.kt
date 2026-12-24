@@ -80,9 +80,9 @@ class Api(private val store: Store) {
     suspend fun info(): JSONObject = call("info.php", "SYNO.PhotoStation.Info", "getinfo")
 
     /** Who the session belongs to; the name is "" when the session is gone. */
-    data class Auth(val username: String, val isAdmin: Boolean)
+    data class Auth(val username: String, val isAdmin: Boolean, val allowComment: Boolean = false)
     suspend fun checkAuth(): Auth = call("auth.php", "SYNO.PhotoStation.Auth", "checkauth").let {
-        Auth(it.optString("username", ""), it.optBoolean("is_admin", false))
+        Auth(it.optString("username", ""), it.optBoolean("is_admin", false), it.optBoolean("allow_comment", false))
     }
 
     /** Ends a session; by default the active gallery's, or the one given (a gallery being removed). */

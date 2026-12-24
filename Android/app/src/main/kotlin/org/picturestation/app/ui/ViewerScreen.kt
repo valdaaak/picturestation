@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.TextButton
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -107,6 +109,7 @@ fun ViewerScreen(vm: AppViewModel, st: BrowseState, start: Int, slideshow: Boole
     var details by remember { mutableStateOf<Item?>(null) }
     var adminAction by remember { mutableStateOf<String?>(null) }   // share | cover | tags
     var adminMenu by remember { mutableStateOf(false) }
+    var showInfo by remember { mutableStateOf(false) }   // the Info panel (a swipe up or the Info button)
     var liveId by remember { mutableStateOf<String?>(null) }   // item whose Live Photo motion is playing
     var firstPage by remember { mutableStateOf(true) }
     val sessionEnded = stringResource(R.string.session_ended)
@@ -181,7 +184,7 @@ fun ViewerScreen(vm: AppViewModel, st: BrowseState, start: Int, slideshow: Boole
         if (playing && current?.type == "photo" && !livePlaying) { delay(vm.store.interval * 1000L); go(1) }
     }
     // the overlay hides itself a moment after a change
-    LaunchedEffect(overlay, current?.id, adminMenu) { if (overlay && !adminMenu) { delay(3500); overlay = false } }
+    LaunchedEffect(overlay, current?.id, adminMenu, showInfo) { if (overlay && !adminMenu && !showInfo) { delay(3500); overlay = false } }
     LaunchedEffect(Unit) { if (vm.isTv) focus.requestFocus() }
 
     Box(
@@ -216,6 +219,15 @@ fun ViewerScreen(vm: AppViewModel, st: BrowseState, start: Int, slideshow: Boole
                     Key.ProgramYellow -> { media.getOrNull(pager.currentPage)?.let { toggleBest(it) }; true }
                     else -> false
                 }
+            }
+            .pointerInput(vm.isTv) {
+                if (vm.isTv) return@pointerInput
+                var dy = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { dy = 0f },
+                    onDragEnd = { if (dy < -60.dp.toPx()) { playing = false; showInfo = true } },
+                    onVerticalDrag = { ch, d -> dy += d; ch.consume() },
+                )
             },
     ) {
         HorizontalPager(state = pager, beyondViewportPageCount = 1, key = { media[it].id }, modifier = Modifier.fillMaxSize()) { page ->
@@ -263,6 +275,9 @@ fun ViewerScreen(vm: AppViewModel, st: BrowseState, start: Int, slideshow: Boole
                     Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         stringResource(if (playing) R.string.pause else R.string.play), tint = if (playing) Focus else Paper)
                 }
+                if (!vm.isTv && current != null) IconButton(onClick = { playing = false; showInfo = true }) {
+                    Icon(Icons.Outlined.Info, stringResource(R.string.info), tint = if (showInfo) Focus else Paper)
+                }
                 if (!vm.isTv) IconButton(onClick = { current?.let { share(vm, ctx, it) } }) {
                     Icon(Icons.Filled.Share, stringResource(R.string.share), tint = Paper)
                 }
@@ -291,6 +306,7 @@ fun ViewerScreen(vm: AppViewModel, st: BrowseState, start: Int, slideshow: Boole
         } else if (playing) {
             Icon(Icons.Filled.PlayArrow, null, tint = Focus, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp))
         }
+        if (showInfo) current?.let { InfoSheet(vm, it, onClose = { showInfo = false }) }
         current?.let { item ->
             when (adminAction) {
                 "share" -> ShareDialog(vm, item.path, item.type, onDone = { adminAction = null })

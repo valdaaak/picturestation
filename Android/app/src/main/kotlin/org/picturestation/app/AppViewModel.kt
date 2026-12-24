@@ -75,6 +75,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var pendingBase by mutableStateOf("")
     /** The paired user is an administrator of the active gallery (checkauth says so at the start). */
     var isAdmin by mutableStateOf(false)
+    /** The signed-in user may write comments (the gallery's setting). */
+    var allowComment by mutableStateOf(false)
     /** The administration is for phones and tablets; a TV remote cannot type names and passwords. */
     val showAdmin: Boolean get() = isAdmin && !isTv
     var admin by mutableStateOf<AdminState?>(null)
@@ -197,7 +199,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     sortBy = d.optString("sort_by", "filename"); sortDir = d.optString("sort_direction", "asc")
                     val a = api.checkAuth()
                     if (a.username.isEmpty()) { sessionLost(sessionEnded); return@launch }
-                    isAdmin = a.isAdmin
+                    isAdmin = a.isAdmin; allowComment = a.allowComment
                     store.upsert(g.copy(user = a.username, title = t)); sync()
                     if (autoUpdate()) return@launch   // Android replaces the app now; the user opens the new version
                     reset(Screen.Browse(BrowseState(Where())))

@@ -334,4 +334,26 @@
         <item quantity="one">Add %1$d photo to Best Foto?</item>
         <item quantity="other">Add all %1$d photos to Best Foto?</item>
     </plurals>
+    <string name="info">Info</string>
+    <string name="info_date">Date</string>
+    <string name="info_dimensions">Dimensions</string>
+    <string name="info_size">Size</string>
+    <string name="info_duration">Duration</string>
+    <string name="info_codec">Codec</string>
+    <string name="info_camera">Camera</string>
+    <string name="info_lens">Lens</string>
+    <string name="info_exposure">Exposure</string>
+    <string name="info_aperture">Aperture</string>
+    <string name="info_focal">Focal length</string>
+    <string name="info_album">Album</string>
+    <string name="info_place">Place</string>
+    <string name="info_location">Location</string>
+    <string name="info_in_photo">In this photo</string>
+    <string name="comments">Comments</string>
+    <string name="comments_n">Comments (%1$d)</string>
+    <string name="comments_none">No comments yet.</string>
+    <string name="comment_hint">Write a comment</string>
+    <string name="comment_add">Add</string>
+    <string name="comment_failed">The comment could not be saved.</string>
+    <string name="comment_too_many">Too many comments, try again later.</string>
 </resources>
