@@ -356,4 +356,9 @@
     <string name="comment_add">Add</string>
     <string name="comment_failed">The comment could not be saved.</string>
     <string name="comment_too_many">Too many comments, try again later.</string>
+    <string name="download_original">Download</string>
+    <string name="saving">Downloading…</string>
+    <string name="saved_photo">Saved to Pictures › Picturestation.</string>
+    <string name="saved_video">Saved to Movies › Picturestation.</string>
+    <string name="save_failed">The file could not be downloaded.</string>
 </resources>

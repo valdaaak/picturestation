@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
@@ -278,6 +279,10 @@ fun ViewerScreen(vm: AppViewModel, st: BrowseState, start: Int, slideshow: Boole
                 if (!vm.isTv && current != null) IconButton(onClick = { playing = false; showInfo = true }) {
                     Icon(Icons.Outlined.Info, stringResource(R.string.info), tint = if (showInfo) Focus else Paper)
                 }
+                // the original into the phone's gallery (Pictures or Movies, folder Picturestation)
+                if (!vm.isTv && current != null) IconButton(onClick = { save(vm, ctx, current) }) {
+                    Icon(Icons.Filled.Download, stringResource(R.string.download_original), tint = Paper)
+                }
                 if (!vm.isTv) IconButton(onClick = { current?.let { share(vm, ctx, it) } }) {
                     Icon(Icons.Filled.Share, stringResource(R.string.share), tint = Paper)
                 }
@@ -435,6 +440,47 @@ private fun share(vm: AppViewModel, ctx: android.content.Context, item: Item) {
                 }
             }
         } catch (e: Exception) {
+            withContext(Dispatchers.Main) { Toast.makeText(ctx, failed, Toast.LENGTH_SHORT).show() }
+        }
+    }
+}
+
+/** Saves the original photo or video into the phone's gallery: Pictures/Picturestation or Movies/Picturestation.
+ *  Android 10+ through MediaStore without any permission; an older Android gets the share sheet instead,
+ *  where any gallery or file app can keep it. */
+private fun save(vm: AppViewModel, ctx: android.content.Context, item: Item) {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) { share(vm, ctx, item); return }
+    val failed = ctx.getString(R.string.save_failed)
+    val saving = ctx.getString(R.string.saving)
+    Toast.makeText(ctx, saving, Toast.LENGTH_SHORT).show()
+    kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
+        var target: android.net.Uri? = null
+        val resolver = ctx.contentResolver
+        try {
+            val url = if (item.type == "video") vm.api.videoUrl(item, "web") else vm.api.originalUrl(item)
+            vm.api.client.newCall(Request.Builder().url(url).build()).execute().use {
+                val type = (it.header("content-type") ?: "").substringBefore(';').trim()
+                val video = type.startsWith("video/")
+                if (!it.isSuccessful || !(type.startsWith("image/") || video)) throw IllegalStateException(type)
+                val name = File(item.name).name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifEmpty { "photo" }
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, type)
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                        (if (video) android.os.Environment.DIRECTORY_MOVIES else android.os.Environment.DIRECTORY_PICTURES) + "/Picturestation")
+                    put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                val collection = if (video) android.provider.MediaStore.Video.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                    else android.provider.MediaStore.Images.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                val uri = resolver.insert(collection, values) ?: throw IllegalStateException("insert")
+                target = uri
+                resolver.openOutputStream(uri)!!.use { out -> it.body!!.byteStream().copyTo(out) }
+                resolver.update(uri, android.content.ContentValues().apply { put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                val done = ctx.getString(if (video) R.string.saved_video else R.string.saved_photo)
+                withContext(Dispatchers.Main) { Toast.makeText(ctx, done, Toast.LENGTH_SHORT).show() }
+            }
+        } catch (e: Exception) {
+            target?.let { runCatching { resolver.delete(it, null, null) } }
             withContext(Dispatchers.Main) { Toast.makeText(ctx, failed, Toast.LENGTH_SHORT).show() }
         }
     }

@@ -364,4 +364,9 @@
     <string name="comment_add">Pridať</string>
     <string name="comment_failed">Komentár sa nepodarilo uložiť.</string>
     <string name="comment_too_many">Priveľa komentárov, skús to neskôr.</string>
+    <string name="download_original">Stiahnuť</string>
+    <string name="saving">Sťahujem…</string>
+    <string name="saved_photo">Uložené do Obrázky › Picturestation.</string>
+    <string name="saved_video">Uložené do Videá › Picturestation.</string>
+    <string name="save_failed">Súbor sa nepodarilo stiahnuť.</string>
 </resources>
