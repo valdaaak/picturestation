@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -261,8 +262,10 @@ fun ViewerScreen(vm: AppViewModel, st: BrowseState, start: Int, slideshow: Boole
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Paper) }
-                Text("${pager.currentPage + 1} / ${media.size}${if (st.items.size < st.total) "+" else ""}", color = Paper,
-                    modifier = Modifier.weight(1f))
+                // on a phone the row is full of buttons, so the counter sits with the caption at the bottom
+                val counter = "${pager.currentPage + 1} / ${media.size}${if (st.items.size < st.total) "+" else ""}"
+                if (vm.isTv) Text(counter, color = Paper, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+                else Spacer(Modifier.weight(1f))
                 // Live Photo: a tap on LIVE plays the motion (again)
                 if (current?.type == "photo" && current.live != null) TextButton(onClick = { liveId = null; scope.launch { delay(50); liveId = current.id } }) {
                     Text("LIVE", color = if (liveId == current.id) Focus else Paper)
@@ -298,10 +301,17 @@ fun ViewerScreen(vm: AppViewModel, st: BrowseState, start: Int, slideshow: Boole
             }
             Column(
                 modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000)))).padding(20.dp),
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000))))
+                    .navigationBarsPadding().padding(20.dp),
             ) {
                 val big = vm.isTv
-                Text(current?.title ?: "", color = Paper, fontSize = if (big) 28.sp else 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(current?.title ?: "", color = Paper, fontSize = if (big) 28.sp else 16.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    if (!big) Text("${pager.currentPage + 1} / ${media.size}${if (st.items.size < st.total) "+" else ""}",
+                        color = Color(0xFFCFD6DE), fontSize = 13.sp, maxLines = 1, softWrap = false,
+                        modifier = Modifier.padding(start = 12.dp))
+                }
                 Text(formatTaken(current?.taken, slovak, noDate), color = Color(0xFFCFD6DE), fontSize = if (big) 22.sp else 13.sp)
                 val who = listOfNotNull(details?.people?.takeIf { it.isNotEmpty() }?.joinToString(", "), details?.place)
                 if (who.isNotEmpty()) Text(who.joinToString("   ·   "), color = Color(0xFFFFD37A), fontSize = if (big) 22.sp else 13.sp,
