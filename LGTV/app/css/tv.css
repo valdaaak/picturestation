@@ -60,6 +60,20 @@ video.live.on { visibility: visible; }
 .viewer .corner { position: absolute; top: 30px; background: rgba(0, 0, 0, .55); padding: 6px 18px; border-radius: 10px;
   font-size: 26px; -webkit-transition: opacity .3s; transition: opacity .3s; }
 .viewer .corner.hide { opacity: 0; }
+/* Info panel (blue button) */
+.viewer .info { position: absolute; right: 0; top: 0; width: 620px; height: 1080px; box-sizing: border-box; padding: 44px 44px 60px;
+  background: rgba(14, 17, 21, .93); overflow: hidden; z-index: 5; -webkit-transition: opacity .2s; transition: opacity .2s; }
+.viewer .info.hide { opacity: 0; visibility: hidden; }
+.viewer .info .title { font-size: 32px; font-weight: bold; margin-bottom: 26px; word-wrap: break-word; }
+.viewer .info .note { color: #9aa3ad; font-size: 26px; }
+.viewer .info .r { margin-bottom: 18px; }
+.viewer .info .r .k { color: #9aa3ad; font-size: 21px; }
+.viewer .info .r .v { font-size: 27px; margin-top: 2px; word-wrap: break-word; }
+.viewer .info .r.who .v { color: #ffd37a; }
+.viewer .info .sub { font-size: 27px; font-weight: bold; margin: 30px 0 14px; padding-top: 24px; border-top: 1px solid #2a2e35; }
+.viewer .info .c { margin-bottom: 18px; }
+.viewer .info .c .by { color: #9aa3ad; font-size: 21px; }
+.viewer .info .c .tx { font-size: 25px; margin-top: 2px; word-wrap: break-word; }
 .viewer .counter { right: 50px; }
 .viewer .heart { right: 50px; top: 92px; width: 44px; height: 44px; padding: 10px 12px; color: #f6f7fa;
   -webkit-box-sizing: content-box; box-sizing: content-box; }

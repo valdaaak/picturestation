@@ -639,8 +639,95 @@ function viewerScreen(browse, index, autoplay) {
       apply(d[0].info);
     });
   }
-  ov.appendChild(el("div", "hint", t("OK: details · Red: slideshow · Green: pause · Yellow: Best Foto · Back: close")));
+  ov.appendChild(el("div", "hint", t("OK: details · Red: slideshow · Green: pause · Yellow: Best Foto · Blue: info · Back: close")));
   node.appendChild(ov);
+
+  // Info panel (blue button): what the phone app shows under Info, read only. It stays open while moving
+  // between photos; up and down scroll it, Blue or Back close it.
+  var panel = el("div", "info hide"), panelOpen = false;
+  node.appendChild(panel);
+  function fmtSize(n) {
+    n = Number(n) || 0;
+    if (n <= 0) return "";
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GB";
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+    return Math.max(1, Math.round(n / 1024)) + " kB";
+  }
+  function val(o, k) {
+    var v = o && o[k];
+    if (v === undefined || v === null) return "";
+    v = String(v).replace(/^\s+|\s+$/g, "");
+    return (v === "0" || v === "null") ? "" : v;
+  }
+  function join2(a, b) { return a && b ? (b.indexOf(a) === 0 ? b : a + " " + b) : (a || b); }
+  function names(arr) {
+    var out = [], i;
+    for (i = 0; arr && i < arr.length; i++) if (arr[i] && arr[i].name) out.push(arr[i].name);
+    return out.join(", ");
+  }
+  function fillPanel() {
+    var item = list[cur], at = cur;
+    if (!item) return;
+    panel.innerHTML = "";
+    panel.scrollTop = 0;
+    panel.appendChild(el("div", "title", itemTitle(item)));
+    var body = el("div");
+    body.appendChild(el("div", "note", t("Loading…")));
+    panel.appendChild(body);
+    function row(k, v, cls) {
+      if (!v) return;
+      var r = el("div", "r" + (cls ? " " + cls : ""));
+      r.appendChild(el("div", "k", k));
+      r.appendChild(el("div", "v", v));
+      body.appendChild(r);
+    }
+    API.call("photo.php", "SYNO.PhotoStation.Photo", "getinfo", { id: item.id, additional: "photo_exif,video_codec,tags" }, function (e, d) {
+      if (!alive || !panelOpen || cur !== at) return;
+      body.innerHTML = "";
+      var it = d && (d.items ? d.items[0] : d[0]);
+      if (e || !it) { body.appendChild(el("div", "note", t("The details could not be loaded."))); return; }
+      var info = it.info || {}, add = it.additional || {}, ex = add.photo_exif || {}, vc = add.video_codec || {};
+      row(t("Date"), info.takendate ? fmtDate(info.takendate) : "");
+      var rx = Number(info.resolutionx) || 0, ry = Number(info.resolutiony) || 0;
+      row(t("Dimensions"), rx > 0 && ry > 0 ? rx + " × " + ry : "");
+      row(t("Size"), fmtSize(info.size));
+      if (it.type === "video") {
+        var ms = Number(info.duration) || 0;
+        row(t("Length"), ms > 0 ? Math.floor(ms / 60000) + ":" + ("0" + Math.floor(ms / 1000) % 60).slice(-2) : "");
+        row(t("Format"), [val(vc, "vcodec"), val(vc, "acodec")].filter(function (x) { return x; }).join(" / "));
+      }
+      row(t("Camera"), join2(val(ex, "camera"), val(ex, "camera_model")));
+      row(t("Lens"), val(ex, "lens"));
+      row(t("Exposure"), val(ex, "exposure"));
+      row(t("Aperture"), val(ex, "aperture"));
+      row("ISO", val(ex, "iso"));
+      row(t("Focal length"), val(ex, "focal_length"));
+      var loc = String(add.file_location || "").replace(/^\/+|\/+$/g, ""), cut = loc.lastIndexOf("/");
+      row(t("Album"), cut > 0 ? loc.slice(0, cut) : "");
+      row(t("Place"), val(info, "place"));
+      row(t("In the photo"), names(info.people), "who");
+      row(t("Tags"), names(info.tags));
+      row(t("Description"), val(info, "description"));
+      API.call("comment.php", "SYNO.PhotoStation.Comment", "list", { id: item.id }, function (e2, d2) {
+        if (!alive || !panelOpen || cur !== at) return;
+        var cs = (!e2 && d2 && d2.comments) || [], i;
+        if (!cs.length) return;
+        body.appendChild(el("div", "sub", t("Comments")));
+        for (i = 0; i < cs.length; i++) {
+          var c = el("div", "c");
+          c.appendChild(el("div", "by", (cs[i].name || "") + "   " + String(cs[i].date || "").slice(0, 16)));
+          c.appendChild(el("div", "tx", cs[i].comment || ""));
+          body.appendChild(c);
+        }
+      });
+    });
+  }
+  function setPanel(on) {
+    panelOpen = on;
+    panel.className = on ? "info" : "info hide";
+    if (on) { if (hideTimer) clearTimeout(hideTimer); hideOverlay(); fillPanel(); }
+    else panel.innerHTML = "";
+  }
 
   var list = browse.media;
   var cur = -1, playing = false, timer = null, hideTimer = null, alive = true, current = null, preloads = [];
@@ -753,7 +840,7 @@ function viewerScreen(browse, index, autoplay) {
     meta.textContent = fmtDate(item.info && item.info.takendate);
     who.textContent = "";
     fetchDetails(i, item);
-    showOverlay();
+    if (panelOpen) fillPanel(); else showOverlay();
     browse.focusMedia(i);
   }
 
@@ -833,10 +920,13 @@ function viewerScreen(browse, index, autoplay) {
 
   // the Magic Remote pointer: left third = previous, right third = next, middle = details; wheel = next/previous
   heart.addEventListener("click", function (e) { e.stopPropagation(); toggleBest(); }, false);
+  panel.addEventListener("click", function (e) { e.stopPropagation(); }, false);
   node.addEventListener("click", function (e) {
+    if (panelOpen) { setPanel(false); return; }
     if (e.clientX < 500) show(cur - 1); else if (e.clientX > 1420) show(cur + 1); else toggleOverlay();
   }, false);
-  node.addEventListener("mousemove", function () { if (ov.className.indexOf("hide") >= 0) showOverlay(); }, false);
+  node.addEventListener("mousemove", function () { if (!panelOpen && ov.className.indexOf("hide") >= 0) showOverlay(); }, false);
+  panel.addEventListener("wheel", function (e) { panel.scrollTop += e.deltaY > 0 ? 240 : -240; e.preventDefault(); e.stopPropagation(); }, false);
   node.addEventListener("wheel", function (e) { show(cur + (e.deltaY > 0 ? 1 : -1)); e.preventDefault(); }, false);
   function onVisibility() { if (!document.hidden) schedule(); }
   document.addEventListener("visibilitychange", onVisibility, false);
@@ -851,6 +941,13 @@ function viewerScreen(browse, index, autoplay) {
       document.removeEventListener("visibilitychange", onVisibility, false);
     },
     onKey: function (code) {
+      if (code === KEY.BLUE || code === 457) { setPanel(!panelOpen); return true; }
+      if (panelOpen) {
+        if (code === KEY.BACK || code === KEY.ESC) { setPanel(false); return true; }
+        if (code === KEY.UP) { panel.scrollTop -= 240; return true; }
+        if (code === KEY.DOWN) { panel.scrollTop += 240; return true; }
+        if (code === KEY.OK) { setPanel(false); return true; }
+      }
       if (code === KEY.LEFT || code === KEY.REW && !seek(-10)) { show(cur - 1); return true; }
       if (code === KEY.RIGHT || code === KEY.FF && !seek(10)) { show(cur + 1); return true; }
       if (code === KEY.REW || code === KEY.FF) return true;
