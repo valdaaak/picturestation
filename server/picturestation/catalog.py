@@ -61,6 +61,7 @@ def _build_snapshot(newer_than=0.0):
 
 
 def _build_snapshot_locked(name):
+    gen = store._generation[0]
     rows = []
     for r in store.db().execute("SELECT path, kind, mtime, size, data FROM meta"):
         try:
@@ -72,8 +73,10 @@ def _build_snapshot_locked(name):
     if motion:
         rows = [r for r in rows if r[0] not in motion]
     with _snap_lock:
-        _snaps[name] = (rows, time.time())
-        _live[name] = (pairs, motion)
+        # a gallery deleted while this was building must not leave its list behind for a later gallery of that name
+        if store._generation[0] == gen:
+            _snaps[name] = (rows, time.time())
+            _live[name] = (pairs, motion)
     return rows
 
 
@@ -107,6 +110,23 @@ def live_pairs():
     snapshot()
     with _snap_lock:
         return _live.get(config.current().name, ({}, {}))
+
+
+def forget(name):
+    """Drop everything remembered about the gallery of this name (it was deleted or is being created): a new
+    gallery of the same name must never see the lists of the old one."""
+    from . import media
+    with _snap_lock:
+        _snaps.pop(name, None)
+        _live.pop(name, None)
+        _snap_idx.pop(name, None)
+    with _covers_lock:
+        for k in [k for k in _covers if k[0][0] == name]:
+            del _covers[k]
+    with media._lock:
+        for cache in (media._dir_cache, media._cover_cache):
+            for k in [k for k in cache if k[0] == name]:
+                del cache[k]
 
 
 def invalidate():

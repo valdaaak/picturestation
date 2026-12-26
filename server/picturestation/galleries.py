@@ -198,6 +198,7 @@ def create(name, title, root, hosts, admin_user, admin_pw):
         raise GalleryError("The name may contain lower-case letters, digits and dashes (max. 31).")
     if store.main_db().execute("SELECT 1 FROM galleries WHERE name=?", (name,)).fetchone():
         raise GalleryError("Such a gallery already exists.")
+    _forget_lists(name)   # nothing left over from an earlier gallery of this name
     root = check_root(root)
     hosts = check_hosts(hosts, name)
     admin_user = (admin_user or "").strip()
@@ -245,12 +246,19 @@ def delete(name):
         raise GalleryError("No such gallery.")
     invalidate()
     store.forget_connections()
+    _forget_lists(name)
     src = os.path.join(config.GALLERIES_DIR, name)
     if os.path.isdir(src):
         dst = os.path.join(config.GALLERIES_DIR, ".deleted", f"{name}-{time.strftime('%Y%m%d-%H%M%S')}")
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.move(src, dst)
         store.forget_connections()  # also those opened while it was moving
+        _forget_lists(name)
+
+
+def _forget_lists(name):
+    from . import catalog
+    catalog.forget(name)
 
 
 def _in_gallery(name):
