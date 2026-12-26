@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH. Every release is a git tag `vX.Y.Z`. The Docker image carries the same version.
 
+## 1.0.2 – 2026-12-26
+
+- The server no longer grows in memory until the system stops it. The timeline read the whole library from the database for every page, and after each index pass every parallel request built its own copy of the library list; the memory freed afterwards never went back to the system. With a library of 90,000 files and six clients at once the server now stays at about 350 MB instead of over 1 GB.
+- A gallery created under the name of a deleted one starts clean: the lists remembered for the old one are dropped.
+
 ## 1.0.1 – 2026-12-23
 
 - Synology package: the gallery runs on the NAS's own network, so it sees each visitor's real address. Before, Container Manager's port forwarding showed every visitor under one address, and three failed sign-ins by one person locked everyone out for 10 minutes.
