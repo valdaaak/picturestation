@@ -678,14 +678,7 @@ def api_photo(ctx: Ctx):
         return ok({"items": [], "total": 0, "offset": offset})
     else:
         # cela kniznica (timeline) z indexu
-        files, metas = [], []
-        motion = catalog.live_pairs()[1]
-        for r in store.db().execute("SELECT path, mtime, size, kind, data FROM meta"):
-            if r["kind"] not in types or r["path"] in motion or not ctx.perm.can_browse(posixpath.dirname(r["path"])):
-                continue
-            files.append({"name": posixpath.basename(r["path"]), "rel": r["path"], "mtime": r["mtime"],
-                          "size": r["size"], "kind": r["kind"]})
-            metas.append(json.loads(r["data"]))
+        files, metas = catalog.library_items(ctx.perm, types)
     if want_gps:
         keep = [i for i, mm in enumerate(metas) if mm.get("gps")]
         files, metas = [files[i] for i in keep], [metas[i] for i in keep]

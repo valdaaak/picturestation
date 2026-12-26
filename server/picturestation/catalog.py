@@ -6,6 +6,7 @@ ID v tvare, ktory pozna appka DS photo:
   tag_g<hex>         miesto, hex('<kod krajiny>|<obec>')  (typ 'geo')
   smart_<cislo>      chytry album
 """
+import functools
 import json
 import posixpath
 import threading
@@ -41,8 +42,25 @@ def _live_pairs(rows) -> dict:
     return pairs
 
 
-def _build_snapshot():
+# One build at a time, for all galleries. The list of a large library is tens of MB of small objects; when
+# several requests built their own copy at once (an app opens with a handful of parallel requests right after
+# invalidate()), each copy landed in a different allocator arena and that memory never went back to the system.
+_build_lock = threading.Lock()
+
+
+def _build_snapshot(newer_than=0.0):
+    """Build the library list of the current gallery. A caller that waited for another build takes its result
+    (any list built after `newer_than`) instead of building again."""
     name = config.current().name
+    with _build_lock:
+        with _snap_lock:
+            snap, t = _snaps.get(name, (None, 0.0))
+        if snap is not None and t > newer_than:
+            return snap
+        return _build_snapshot_locked(name)
+
+
+def _build_snapshot_locked(name):
     rows = []
     for r in store.db().execute("SELECT path, kind, mtime, size, data FROM meta"):
         try:
@@ -61,7 +79,9 @@ def _build_snapshot():
 
 def _rebuild_in_background(name):
     try:
-        _build_snapshot()
+        with _snap_lock:
+            t = _snaps.get(name, (None, 0.0))[1]
+        _build_snapshot(newer_than=t)
     finally:
         with _snap_lock:
             _snap_rebuilding.discard(name)
@@ -136,6 +156,20 @@ def _remember(perm, rows):
 
 def entry(rel, kind, mtime, size):
     return {"name": posixpath.basename(rel), "rel": rel, "mtime": mtime, "size": size, "kind": kind}
+
+
+# Passes over the whole library run one at a time. Each one makes tens of MB of short-lived objects; several
+# at once (an app opens with a handful of parallel requests) each grew a different allocator arena and the
+# process kept that memory for good: 850 MB after 60 requests instead of 250 MB.
+_heavy_lock = threading.RLock()
+
+
+def _one_at_a_time(fn):
+    @functools.wraps(fn)
+    def wrapper(*a, **kw):
+        with _heavy_lock:
+            return fn(*a, **kw)
+    return wrapper
 
 
 # ---------------- ID ----------------
@@ -289,6 +323,19 @@ def _match(rel, kind, m, crit, tagmap, peoplemap=None):
     return True
 
 
+@_one_at_a_time
+def library_items(perm, types):
+    """([entry], [meta]) of the whole library visible to perm (the timeline), from the library list.
+    Reading and parsing the meta table here on every request took over 100 MB each time for a large library."""
+    files, metas = [], []
+    for rel, kind, mtime, size, m in snapshot():
+        if kind in types and perm.can_browse(posixpath.dirname(rel)):
+            files.append(entry(rel, kind, mtime, size))
+            metas.append(m)
+    return files, metas
+
+
+@_one_at_a_time
 def filter_items(perm, crit: dict):
     """[(entry, meta)] viditelne pre perm a vyhovujuce kriteriam."""
     tagmap = tags_by_path() if crit.get("tags") else {}
@@ -339,6 +386,7 @@ def _newest(items):
     return max(items, key=lambda x: x[1].get("taken") or "") if items else None
 
 
+@_one_at_a_time
 def list_tags(perm):
     """[(id, nazov, pocet, (entry, meta) titulna)] rucnych tagov s aspon jednou viditelnou polozkou."""
     names = tag_names()
@@ -355,6 +403,7 @@ def list_tags(perm):
     return sorted(out, key=lambda x: x[1].lower())
 
 
+@_one_at_a_time
 def list_people(perm):
     """[(id, meno, pocet, titulna)] ludi s aspon jednou viditelnou fotkou, podla poctu zostupne."""
     names = people_names()
@@ -373,6 +422,7 @@ def list_people(perm):
     return sorted(out, key=lambda x: (-x[2], x[1].lower()))
 
 
+@_one_at_a_time
 def list_places(perm):
     """[(id, popis, pocet, titulna, kod krajiny)] miest s viditelnymi polozkami."""
     groups = {}
@@ -386,6 +436,7 @@ def list_places(perm):
     return sorted(out, key=lambda x: (geo.country_name(x[4]).lower(), -x[2]))
 
 
+@_one_at_a_time
 def list_smart(perm):
     """[(id, nazov, pocet, titulna, kriteria)]"""
     out = []
@@ -403,6 +454,7 @@ def list_smart(perm):
 _snap_idx = {}   # gallery -> (snapshot it was built from, index)
 
 
+@_one_at_a_time
 def snapshot_index() -> dict:
     """rel -> (kind, mtime, size, meta) zo snapshotu (rychle hladanie podla cesty)."""
     name = config.current().name

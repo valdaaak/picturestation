@@ -9,6 +9,8 @@ User=picturestation
 Group=picturestation
 EnvironmentFile=/etc/picturestation/picturestation.env
 Environment=PYTHONPATH=/opt/picturestation
+# few allocator arenas: with many, memory freed by one request thread is not reused by the others
+Environment=MALLOC_ARENA_MAX=2
 WorkingDirectory=/var/lib/picturestation
 ExecStart=/usr/bin/python3 -m picturestation
 Restart=on-failure

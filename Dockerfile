@@ -18,6 +18,7 @@ RUN chmod 755 /usr/local/bin/entrypoint.sh /usr/local/bin/picturestation-user \
  && find /opt/picturestation -name __pycache__ -prune -exec rm -rf {} +
 
 ENV PYTHONPATH=/opt/picturestation \
+    MALLOC_ARENA_MAX=2 \
     PYTHONUNBUFFERED=1 \
     PICTURESTATION_ROOT=/photos \
     PICTURESTATION_DATA=/data \
